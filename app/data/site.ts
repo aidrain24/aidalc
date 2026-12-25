@@ -64,6 +64,78 @@ export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
   ["GitHub", "Facebook", "Messenger"].includes(link.shortLabel),
 );
 
+export type ContactPlatform =
+  | "messenger"
+  | "line"
+  | "whatsapp"
+  | "telegram"
+  | "gmail"
+  | "tiktok"
+  | "instagram";
+
+export type ContactLink = {
+  platform: ContactPlatform;
+  label: string;
+  sublabel: string;
+  href: string;
+};
+
+/**
+ * Links for the /contactme QR landing page (printed on Aidrain's belongings
+ * so a finder can reach him in one tap).
+ *
+ * TEMPORARY PLACEHOLDERS: except Messenger (Aidrain's real link, shared with
+ * SOCIAL_LINKS above), every href below is just the platform's official
+ * homepage. Replace each one with Aidrain's real profile/handle link when he
+ * provides them — do not invent handles, phone numbers, or email addresses.
+ * When the real links land, also flip `robots.index` to true in
+ * app/contactme/page.tsx and add /contactme to app/sitemap.ts.
+ */
+export const CONTACT_LINKS: ContactLink[] = [
+  {
+    platform: "messenger",
+    label: "Messenger",
+    sublabel: "Message me on Messenger",
+    href: "https://m.me/aidrain24",
+  },
+  {
+    platform: "line",
+    label: "LINE",
+    sublabel: "Message me on LINE",
+    href: "https://line.me", // TODO: replace with Aidrain's real LINE link
+  },
+  {
+    platform: "whatsapp",
+    label: "WhatsApp",
+    sublabel: "Message me on WhatsApp",
+    href: "https://www.whatsapp.com", // TODO: replace with Aidrain's real WhatsApp link
+  },
+  {
+    platform: "telegram",
+    label: "Telegram",
+    sublabel: "Message me on Telegram",
+    href: "https://telegram.org", // TODO: replace with Aidrain's real Telegram link
+  },
+  {
+    platform: "gmail",
+    label: "Gmail",
+    sublabel: "Email me",
+    href: "https://mail.google.com", // TODO: replace with a mailto: to Aidrain's real email
+  },
+  {
+    platform: "tiktok",
+    label: "TikTok",
+    sublabel: "Find me on TikTok",
+    href: "https://www.tiktok.com", // TODO: replace with Aidrain's real TikTok profile
+  },
+  {
+    platform: "instagram",
+    label: "Instagram",
+    sublabel: "Find me on Instagram",
+    href: "https://www.instagram.com", // TODO: replace with Aidrain's real Instagram profile
+  },
+];
+
 export type Fact = {
   label: string;
   value: string;
