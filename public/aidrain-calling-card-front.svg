@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="600" viewBox="0 0 1050 600" role="img" aria-label="Calling card front for Aidrain Alcantara">
+  <title>Aidrain Alcantara — calling card (front)</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241b2a"/>
+      <stop offset="0.55" stop-color="#171218"/>
+      <stop offset="1" stop-color="#120e14"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5c8"/>
+      <stop offset="1" stop-color="#e3d3be"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#93c5c8" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#93c5c8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1050" height="600" fill="url(#bg)"/>
+  <circle cx="980" cy="-60" r="340" fill="url(#glow)"/>
+  <circle cx="980" cy="-60" r="250" fill="none" stroke="#93c5c8" stroke-opacity="0.14" stroke-width="1.5"/>
+  <circle cx="980" cy="-60" r="180" fill="none" stroke="#e3d3be" stroke-opacity="0.12" stroke-width="1.5"/>
+  <circle cx="40" cy="640" r="260" fill="url(#glow)" opacity="0.6"/>
+  <rect x="26" y="26" width="998" height="548" rx="22" fill="none" stroke="#e3d3be" stroke-opacity="0.28" stroke-width="1.5"/>
+
+  <!-- monogram + site -->
+  <circle cx="112" cy="104" r="34" fill="none" stroke="url(#line)" stroke-width="2"/>
+  <text x="112" y="116" text-anchor="middle" font-family="Georgia, 'Noto Serif CJK TC', 'Times New Roman', serif" font-size="30" fill="#e3d3be">A</text>
+  <text x="938" y="98" text-anchor="end" font-family="'Kumbh Sans', 'Segoe UI', 'Noto Sans CJK TC', 'Helvetica Neue', Arial, sans-serif" font-size="24" letter-spacing="4" fill="#93c5c8">AIDRA.IN</text>
+  <text x="938" y="128" text-anchor="end" font-family="'Kumbh Sans', 'Segoe UI', 'Noto Sans CJK TC', 'Helvetica Neue', Arial, sans-serif" font-size="17" letter-spacing="2.5" fill="#ffffff" fill-opacity="0.55">KAOHSIUNG, TAIWAN</text>
+
+  <!-- name -->
+  <text x="76" y="258" font-family="Georgia, 'Noto Serif CJK TC', 'Times New Roman', serif" font-size="70" fill="#ffffff">Aidrain Alcantara<tspan dx="22" font-size="42" fill="#e3d3be" font-family="'Noto Serif CJK TC', 'PingFang TC', 'Microsoft JhengHei', serif">坎塔拉</tspan></text>
+  <rect x="80" y="288" width="430" height="4" rx="2" fill="url(#line)"/>
+  <text x="80" y="340" font-family="'Kumbh Sans', 'Segoe UI', 'Noto Sans CJK TC', 'Helvetica Neue', Arial, sans-serif" font-size="27" letter-spacing="3.5" fill="#93c5c8">RM / TECHNICIAN · OSE, TAIWAN</text>
+
+  <!-- contact details -->
+  <g font-family="'Kumbh Sans', 'Segoe UI', 'Noto Sans CJK TC', 'Helvetica Neue', Arial, sans-serif" font-size="25" fill="#ffffff" fill-opacity="0.92">
+    <text x="80" y="438">aidrainalcantara@gmail.com</text>
+    <text x="80" y="482">+63 995 746 5801 <tspan fill="#ffffff" fill-opacity="0.5" font-size="21">(WhatsApp)</tspan></text>
+    <text x="80" y="526">aidra.in</text>
+  </g>
+  <g font-family="'Kumbh Sans', 'Segoe UI', 'Noto Sans CJK TC', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity="0.62" text-anchor="end">
+    <text x="970" y="482">Messenger · LINE</text>
+    <text x="970" y="526">Instagram @aidra.inc</text>
+  </g>
+</svg>

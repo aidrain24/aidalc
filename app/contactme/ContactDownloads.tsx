@@ -3,10 +3,11 @@
 import { CONTACT_LINKS } from "@/app/data/site";
 
 /**
- * "Save my contact" (vCard) + "Download QR card" actions for /contactme.
+ * "Save my contact" (vCard) + calling card downloads for /contactme.
  * The vCard is generated in the browser from the same CONTACT_LINKS data
- * the buttons use, so it can never drift from the page. The QR card is a
- * static SVG in public/ (printable, scannable, no binary asset needed).
+ * the buttons use, so it can never drift from the page. The calling card
+ * front/back are static SVGs in public/ (3.5 x 2 in at 300 dpi, printable,
+ * no binary asset needed); the back carries the QR code to this page.
  */
 
 function escapeVCard(value: string): string {
@@ -116,7 +117,7 @@ export default function ContactDownloads({
           type="button"
           onClick={saveContact}
           aria-label="Save my contact — download vCard for Aidrain Alcantara"
-          className={buttonClass}
+          className={`${buttonClass} min-[480px]:col-span-2`}
         >
           <svg
             viewBox="0 0 24 24"
@@ -142,9 +143,9 @@ export default function ContactDownloads({
         </button>
 
         <a
-          href="/aidra-in-contactme-card.svg"
-          download="aidrain-alcantara-qr-card.svg"
-          aria-label="Download QR card for Aidrain Alcantara (SVG, for printing or sharing)"
+          href="/aidrain-calling-card-front.svg"
+          download="aidrain-calling-card-front.svg"
+          aria-label="Download calling card front for Aidrain Alcantara (SVG, for printing or sharing)"
           className={buttonClass}
         >
           <svg
@@ -158,13 +159,41 @@ export default function ContactDownloads({
             focusable="false"
             className="h-5 w-5 shrink-0"
           >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <path d="m7 10 5 5 5-5M12 15V3" />
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M2 10h20" />
           </svg>
           <span>
-            Download QR card
+            Calling card — front
             <span lang="zh-Hant" className="block text-sm font-medium text-white/65">
-              下載 QR 卡片
+              名片正面
+            </span>
+          </span>
+        </a>
+
+        <a
+          href="/aidrain-calling-card-back.svg"
+          download="aidrain-calling-card-back.svg"
+          aria-label="Download calling card back with QR code for Aidrain Alcantara (SVG, for printing or sharing)"
+          className={buttonClass}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+            className="h-5 w-5 shrink-0"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M2 10h20" />
+          </svg>
+          <span>
+            Calling card — back (QR)
+            <span lang="zh-Hant" className="block text-sm font-medium text-white/65">
+              名片背面（QR）
             </span>
           </span>
         </a>
