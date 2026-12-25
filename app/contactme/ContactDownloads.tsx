@@ -215,9 +215,9 @@ export default function ContactDownloads({
         My calling card · <span lang="zh-Hant">我的名片</span>
       </h2>
       <p className="mt-2 text-center text-sm text-white/60">
-        Preview it, then download the side you want — or both on one page.
+        Preview both sides, then download them together on one page.
         <span lang="zh-Hant" className="block">
-          先預覽，再下載想要的那一面，或一頁下載正反兩面。
+          先預覽正反面，再一頁下載兩面。
         </span>
       </p>
 
