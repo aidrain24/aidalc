@@ -27,7 +27,7 @@ const PERSON_JSON_LD = {
     name: "Orient Semiconductor Electronics (OSE)",
   },
   description:
-    "RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, with previous experience as a Junior Zoho Developer (Jan 2021 - Jun 2025) building Zoho CRM and Creator solutions with Deluge automations and integrations. Open to remote Zoho freelance or part-time work.",
+    "Personal portfolio of Aidrain Alcantara, RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, previously a Junior Zoho Developer (Jan 2021 - Jun 2025) building Zoho CRM and Creator solutions with Deluge automations and integrations.",
   address: {
     "@type": "PostalAddress",
     addressCountry: "TW",
@@ -49,13 +49,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.aidra.in"),
   title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
   description:
-    "Aidrain Alcantara is an RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, with previous experience as a Junior Zoho Developer building Zoho CRM and Creator solutions with Deluge automations and integrations. Open to remote Zoho freelance or part-time work.",
+    "The personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer. A record of my work, background, certificates, and the tools I have used along the way.",
   keywords: [
     "Zoho CRM",
     "Zoho Creator",
     "Deluge",
-    "former Zoho developer",
-    "Zoho freelance",
+    "Aidrain Alcantara",
+    "personal portfolio",
     "RM technician",
     "OSE Taiwan",
     "CRM automation",
@@ -63,12 +63,12 @@ export const metadata: Metadata = {
     "TypeScript",
     "React",
     "Next.js",
-    "developer portfolio",
+    "portfolio",
   ],
   openGraph: {
     title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
+      "Personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge.",
     url: "https://www.aidra.in",
     siteName: "aidra.in",
     images: [
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
+      "Personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge.",
     images: ["/transparent-ade-min.png"],
   },
   robots: {

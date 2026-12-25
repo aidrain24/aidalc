@@ -1,5 +1,5 @@
 import Hero from "./components/hero-section/Hero";
-import Services from "./components/services-section/Services";
+import Skills from "./components/skills-section/Skills";
 import Works from "./components/work-section/Works";
 import About from "./components/about-section/About";
 import Contact from "./components/contact+footer/Contact";
@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <Services />
+      <Skills />
       <Works />
       <About />
       <Contact />

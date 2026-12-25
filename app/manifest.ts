@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Aidrain Alcantara",
     short_name: "Aidrain",
     description:
-      "RM / Technician at OSE, Taiwan. Previously a Junior Zoho Developer; open to remote Zoho freelance or part-time work.",
+      "Personal portfolio of Aidrain Alcantara — RM / Technician at OSE, Taiwan, previously a Junior Zoho Developer.",
     start_url: "/",
     display: "standalone",
     background_color: "#171218",

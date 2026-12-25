@@ -124,11 +124,12 @@ export default function Contact() {
           <h2
             className={`${syne.className} max-w-2xl break-words text-[1.9rem] font-bold leading-tight sm:text-4xl md:text-5xl`}
           >
-            Got a project in mind?
+            Say hello
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            I&apos;m based in Taiwan and open to remote Zoho freelance or
-            part-time work. Send a message and I&apos;ll get back to you.
+            Thanks for stopping by. I&apos;m based in Taiwan — if
+            you&apos;d like to get in touch, send a message below and
+            I&apos;ll get back to you when I can.
           </p>
 
           <button
@@ -138,7 +139,7 @@ export default function Contact() {
             onClick={() => setFormOpen((open) => !open)}
             className="mt-8 flex min-h-12 w-full items-center justify-center rounded-full bg-white px-7 py-3.5 font-semibold text-ink transition hover:bg-sand min-[480px]:w-auto min-[480px]:inline-flex"
           >
-            {formOpen ? "Close form" : "Contact me"}
+            {formOpen ? "Close form" : "Send a message"}
           </button>
 
           <AnimatePresence initial={false}>

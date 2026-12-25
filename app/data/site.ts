@@ -32,7 +32,7 @@ export type TimelineEntry = {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "#home", label: "Home", section: "home" },
-  { href: "#services", label: "Services", section: "services" },
+  { href: "#skills", label: "Skills", section: "skills" },
   { href: "#work", label: "Certificates", section: "work" },
   { href: "#experience", label: "Experience", section: "experience" },
   { href: "#about", label: "About", section: "about" },
@@ -58,34 +58,25 @@ export const SOCIAL_LINKS: SocialLink[] = [
     shortLabel: "GitHub",
     icon: "hugeicons:github",
   },
-  {
-    href: "https://www.onlinejobs.ph/jobseekers/info/3848380",
-    label: "Aidrain Alcantara on OnlineJobs.ph",
-    shortLabel: "OnlineJobs.ph",
-    image: "/onlinejobsph.png",
-  },
 ];
 
 export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
-  ["GitHub", "OnlineJobs.ph", "Messenger"].includes(link.shortLabel),
+  ["GitHub", "Facebook", "Messenger"].includes(link.shortLabel),
 );
-
-export const RESUME_URL =
-  "https://drive.google.com/file/d/17unARTHuw7C2vbVsC96wRYgVl4SX7xvu/view?usp=sharing";
 
 export type Fact = {
   label: string;
   value: string;
 };
 
-/** Derived facts only — location, past Zoho role dates, and availability. */
+/** Derived facts only — location, current role, and past Zoho role dates. */
 export const FACTS: Fact[] = [
   { label: "Based in", value: "Taiwan (UTC+8)" },
-  { label: "Zoho experience", value: "Jan 2021 – Jun 2025" },
-  { label: "Availability", value: "Remote freelance or part-time" },
+  { label: "Currently", value: "RM / Technician at OSE" },
+  { label: "Zoho background", value: "Jan 2021 – Jun 2025" },
 ];
 
-export type Service = {
+export type Skill = {
   title: string;
   description: string;
   icon: string;
@@ -93,28 +84,28 @@ export type Service = {
 };
 
 /**
- * Services offered for remote freelance / part-time work, grounded in the
- * Zoho CRM, Creator, and Deluge experience described on this site.
+ * Tools and areas from my previous Zoho role and web background,
+ * presented as experience — this is a personal portfolio, not a service offering.
  */
-export const SERVICES: Service[] = [
+export const SKILLS: Skill[] = [
   {
-    title: "Zoho CRM customization",
+    title: "Zoho CRM",
     description:
-      "Modules, fields, layouts, and pipelines shaped around how your team actually sells and supports customers.",
+      "Customizing modules, fields, layouts, and pipelines so records and processes stayed organized and easy to follow.",
     icon: "lucide:sliders-horizontal",
     tags: ["Zoho CRM", "Layouts", "Pipelines"],
   },
   {
     title: "Zoho Creator apps",
     description:
-      "Custom internal apps and forms in Zoho Creator for processes that spreadsheets and email threads no longer handle well.",
+      "Building custom internal apps and forms in Zoho Creator to streamline everyday business operations.",
     icon: "lucide:app-window",
-    tags: ["Zoho Creator", "Forms", "Portals"],
+    tags: ["Zoho Creator", "Forms", "Custom apps"],
   },
   {
     title: "Deluge automation",
     description:
-      "Workflows, custom functions, and scheduled actions in Deluge that remove repetitive manual steps from your day.",
+      "Writing workflows, custom functions, and scheduled actions in Deluge to automate repetitive steps.",
     icon: "lucide:workflow",
     tags: ["Deluge", "Workflows", "Custom functions"],
   },
@@ -126,18 +117,18 @@ export const SERVICES: Service[] = [
     tags: ["REST APIs", "Webhooks", "Third-party tools"],
   },
   {
-    title: "Reporting & data cleanup",
+    title: "Reporting & data",
     description:
-      "Reports and dashboards you can trust, plus tidying duplicate, incomplete, or inconsistent records.",
+      "Creating and optimizing reports and dashboards, and keeping records complete, consistent, and trustworthy.",
     icon: "lucide:bar-chart-3",
     tags: ["Reports", "Dashboards", "Data quality"],
   },
   {
-    title: "Support & troubleshooting",
+    title: "Web development",
     description:
-      "Help tracking down Zoho platform issues, broken automations, and permissions that do not behave as expected.",
-    icon: "lucide:life-buoy",
-    tags: ["Troubleshooting", "Permissions", "Fixes"],
+      "Building for the web with JavaScript, TypeScript, React, and Next.js — including this site.",
+    icon: "lucide:code",
+    tags: ["JavaScript", "TypeScript", "React", "Next.js"],
   },
 ];
 
@@ -148,24 +139,24 @@ export type ProcessStep = {
 
 export const PROCESS_STEPS: ProcessStep[] = [
   {
-    title: "Understand the workflow",
+    title: "Understand first",
     description:
-      "We start with how the work flows today — who does what, where it slows down, and what a good result looks like.",
+      "I like to understand how the work actually flows — who does what, and where things slow down — before building anything.",
   },
   {
-    title: "Build and configure",
+    title: "Build it simply",
     description:
-      "I set up the modules, apps, or automations in Zoho, keeping the structure simple enough to maintain later.",
+      "I set up modules, apps, or automations keeping the structure simple enough to maintain and explain later.",
   },
   {
     title: "Test with real data",
     description:
-      "We walk through realistic records and edge cases together, then adjust fields, rules, and permissions as needed.",
+      "I walk through realistic records and edge cases, then adjust fields, rules, and permissions as needed.",
   },
   {
-    title: "Hand over with notes",
+    title: "Write it down",
     description:
-      "You get a short summary of what changed and how it works, so your team can use and extend it with confidence.",
+      "I keep short notes on what changed and how it works, so future me — or anyone else — can pick it up with confidence.",
   },
 ];
 
@@ -187,7 +178,7 @@ export const CERTIFICATES: Certificate[] = [
   {
     title: "Zoho CRM Partner",
     about:
-      "The Zoho CRM Partner Training Program Certificate of Accreditation is an official credential awarded to individuals or organizations that complete Zoho's partner training program. This program equips participants with in-depth knowledge and skills to implement, customize, and manage Zoho CRM solutions for clients. It demonstrates expertise in Zoho CRM functionalities and affirms the participant's capability to provide professional CRM services as an accredited Zoho partner.",
+      "The Zoho CRM Partner Training Program Certificate of Accreditation is awarded for completing Zoho's partner training program, covering how to implement, customize, and manage Zoho CRM solutions.",
     stack: ["Training", "Zoho CRM"],
     img: "/img3.png",
   },
@@ -225,7 +216,7 @@ export const TIMELINE: TimelineEntry[] = [
     highlights: [
       "Assisted in designing and developing custom applications using Zoho Creator to streamline business operations.",
       "Integrated Zoho CRM and other Zoho tools with third-party applications to enhance workflow efficiency.",
-      "Created and optimized workflows, automations, and reports to meet client requirements.",
+      "Created and optimized workflows, automations, and reports to support day-to-day business needs.",
       "Provided technical support and troubleshooting for Zoho platform issues to ensure seamless functionality.",
       "Collaborated with cross-functional teams to deliver tailored solutions and improve user experience.",
     ],
@@ -263,7 +254,7 @@ export const TIMELINE: TimelineEntry[] = [
     duration: "Jun 2011 – Dec 2011",
     highlights: [
       "Prepared surfaces by cleaning, sanding, and priming, then applied paint to interior and exterior walls, ceilings, and other surfaces.",
-      "Mixed and matched colors to meet client preferences and project requirements.",
+      "Mixed and matched colors to match the requested finish for each job.",
     ],
   },
 ];

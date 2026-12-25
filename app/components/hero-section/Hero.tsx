@@ -54,13 +54,10 @@ export default function Hero() {
 
         <motion.p
           {...fadeUp(0.24)}
-          className="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-medium text-white sm:text-[15px]"
+          className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg"
         >
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-full bg-accent"
-          />
-          Based in Taiwan · Open to remote Zoho freelance or part-time work
+          This is my personal portfolio — a record of my work, my
+          background, and the tools I&apos;ve used along the way.
         </motion.p>
 
         <motion.div
@@ -68,16 +65,16 @@ export default function Hero() {
           className="mt-8 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap sm:mt-9"
         >
           <a
-            href="#services"
+            href="#skills"
             className="flex min-h-12 items-center justify-center rounded-full bg-white px-6 py-3 text-center font-semibold text-ink transition hover:bg-sand"
           >
-            What I can help with
+            Explore my work
           </a>
           <a
-            href="#contact"
+            href="#about"
             className="flex min-h-12 items-center justify-center rounded-full border border-white/30 px-6 py-3 text-center font-semibold text-white transition hover:border-accent hover:text-accent"
           >
-            Contact
+            About me
           </a>
         </motion.div>
 

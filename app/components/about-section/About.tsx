@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { RESUME_URL } from "@/app/data/site";
 import { useSectionInView } from "@/app/hooks/useSectionInView";
 import AnimatedBody from "../ui/AnimatedBody";
 import Title from "../ui/Title";
@@ -22,7 +20,7 @@ export default function About() {
 
   return (
     <section ref={ref} id="about" className="border-t border-white/5 py-16 sm:py-20 md:py-28">
-      <Title eyebrow="About">Current Role and Zoho Background</Title>
+      <Title eyebrow="About">A little about me</Title>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
         <div className="flex max-w-prose flex-col gap-5 break-words text-base leading-relaxed text-white/85 sm:gap-6 sm:text-lg md:text-xl md:leading-relaxed">
@@ -33,7 +31,8 @@ export default function About() {
             where I assisted in designing and developing custom applications
             using Zoho Creator, integrated Zoho CRM and other Zoho tools
             with third-party applications, and created and optimized
-            workflows, automations, and reports to meet client requirements.
+            workflows, automations, and reports to support day-to-day
+            business needs.
             I also provided technical support and troubleshooting for Zoho
             platform issues.
           </AnimatedBody>
@@ -45,18 +44,10 @@ export default function About() {
             I have also studied HTML, CSS, C++, C#, and Java.
           </AnimatedBody>
           <AnimatedBody>
-            I value collaboration and problem-solving in both technical
-            operations and software projects, and I&apos;m open to remote
-            Zoho freelance or part-time work. To learn more, see{" "}
-            <Link
-              href={RESUME_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-accent underline decoration-accent/50 underline-offset-4 transition hover:decoration-accent"
-            >
-              my résumé
-            </Link>
-            .
+            I value collaboration and problem-solving, whether in technical
+            operations or software. This site is my personal portfolio — a
+            place to keep track of where I&apos;ve worked, what I&apos;ve
+            learned, and the tools I&apos;ve used along the way.
           </AnimatedBody>
         </div>
 
