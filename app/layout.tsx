@@ -1,51 +1,41 @@
 import type { Metadata } from "next";
-import { Syne } from "next/font/google";
-import { Kumbh_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import Script from "next/script"; // 👈 Add this import
+import Script from "next/script";
 import "./globals.css";
 import Header from "./components/header-section/Header";
 import { ViewProvider } from "@/contexts/ViewContext";
-
-const kumbhSans = Kumbh_Sans({ subsets: ["latin"] });
+import { kumbhSans } from "./fonts";
 
 export const metadata: Metadata = {
-  title: "Aidrain Alcantara",
+  metadataBase: new URL("https://www.aidra.in"),
+  title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
   description:
-    "A Frontend Engineer passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
+    "Aidrain Alcantara is an RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, with previous experience as a Junior Zoho Developer building Zoho CRM and Creator solutions with Deluge automations and integrations. Open to remote Zoho freelance or part-time work.",
   keywords: [
-    "frontend",
-    "react",
-    "tech",
-    "creative developer",
-    "UI development",
-    "frontend engineer",
+    "Zoho CRM",
+    "Zoho Creator",
+    "Deluge",
+    "former Zoho developer",
+    "Zoho freelance",
+    "RM technician",
+    "OSE Taiwan",
+    "CRM automation",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
     "developer portfolio",
-    "creative development",
-    "nigeria",
-    "software",
-    "software developer",
-    "software engineer",
-    "portfolio",
   ],
   openGraph: {
-    title: "Aidrain Alcantara",
+    title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "Frontend Engineer at Bluechip Technologies, passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
+      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
     url: "https://www.aidra.in",
-    siteName: "www.aidra.in",
+    siteName: "aidra.in",
     images: [
       {
-        url: "https://i.ibb.co/FKMqc28/adeola-badero.png",
-        width: 1200,
-        height: 630,
-        alt: "Aidrain Alcantara",
-      },
-      {
-        url: "https://i.ibb.co/Y8hBTR4/ade-800.png",
-        width: 800,
-        height: 800,
+        url: "/transparent-ade-min.png",
         alt: "Aidrain Alcantara",
       },
     ],
@@ -54,11 +44,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aidrain Alcantara",
+    title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "Frontend Engineer at Bluechip Technologies, passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
-    creator: "@aidrain24",
-    images: ["https://i.ibb.co/FKMqc28/adeola-badero.png"],
+      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
+    images: ["/transparent-ade-min.png"],
   },
   robots: {
     index: true,
@@ -79,32 +68,36 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${kumbhSans.className} max-w-[90%] xl:max-w-[1223px] w-full mx-auto overflow-x-hidden`}
-      >
-        <>
+      <body className={`${kumbhSans.className} overflow-x-hidden`}>
+        <a
+          href="#home"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
+        >
+          Skip to content
+        </a>
+        <div className="mx-auto w-[min(92%,1200px)]">
           <ViewProvider>
             <Header />
             {children}
           </ViewProvider>
-          <Analytics />
-          <SpeedInsights />
+        </div>
+        <Analytics />
+        <SpeedInsights />
 
-          {/* ✅ Add your Tawk.to script safely */}
-          <Script id="tawk-script" strategy="afterInteractive">
-            {`
-              var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-              (function(){
-                var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-                s1.async=true;
-                s1.src='https://embed.tawk.to/690fcab3aadb9719591b6463/1j9iqvk1s';
-                s1.charset='UTF-8';
-                s1.setAttribute('crossorigin','*');
-                s0.parentNode.insertBefore(s1,s0);
-              })();
-            `}
-          </Script>
-        </>
+        {/* Tawk.to live chat */}
+        <Script id="tawk-script" strategy="afterInteractive">
+          {`
+            var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+            (function(){
+              var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+              s1.async=true;
+              s1.src='https://embed.tawk.to/690fcab3aadb9719591b6463/1j9iqvk1s';
+              s1.charset='UTF-8';
+              s1.setAttribute('crossorigin','*');
+              s0.parentNode.insertBefore(s1,s0);
+            })();
+          `}
+        </Script>
       </body>
     </html>
   );

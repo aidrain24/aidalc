@@ -1,35 +1,26 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./contexts/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      colors: {
+        ink: "#171218",
+        surface: "#211a24",
+        raised: "#2a212e",
+        accent: "#93c5c8",
+        sand: "#e3d3be",
+      },
       fontFamily: {
-        kumbhSans: ["Kumbh Sans", "sans-serif"],
+        kumbhSans: ["Kumbh Sans", "ui-sans-serif", "system-ui", "sans-serif"],
       },
-      backgroundImage: {
-        // "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "image-radial":
-          "radial-gradient(circle, #E3D3BE 0%, #E3D6C5 74%, #DDCCB8 100%)",
-
-        "icon-radial":
-          "radial-gradient(circle, rgba(217, 217, 217, 0.07) 0%, rgba(217, 217, 217, 0.19) 100%)",
-
-        "translucent-gradient":
-          "linear-gradient(to-right, #d9d9d91f 0%, #7373731f 100%)",
-
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-      },
-      screens: {
-        smm: "435px",
+      boxShadow: {
+        soft: "0 24px 60px -24px rgb(0 0 0 / 0.55)",
+        card: "0 16px 40px -20px rgb(0 0 0 / 0.5)",
       },
     },
   },
   plugins: [],
 };
+
 export default config;

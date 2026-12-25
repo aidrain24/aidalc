@@ -1,11 +1,8 @@
 "use client";
-import Image from "next/image";
-import React from "react";
-import styles from "./TimelineItem.module.css";
 
-// @ts-ignore
-import "intersection-observer";
-import { useInView } from "react-intersection-observer";
+import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
+import type { TimelineEntry } from "@/app/data/site";
 
 export default function TimelineItem({
   companyImg,
@@ -13,62 +10,56 @@ export default function TimelineItem({
   company,
   jobType,
   duration,
-  stuffIDid,
-}: {
-  companyImg: string;
-  jobTitle: string;
-  company: string;
-  jobType: string;
-  duration: string;
-  stuffIDid: string[];
-}) {
-  const { ref, inView } = useInView({
-    threshold: 0.1,
-    rootMargin: "-60px 0px",
-    triggerOnce: true,
-  });
+  highlights,
+}: TimelineEntry) {
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div
-      ref={ref}
-      className={`flex items-start gap-4 relative duration-1000 ${
-        inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"
-      }`}
+    <motion.li
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+      className="relative"
     >
-      <Image
-        src="/position-icon.svg"
-        width={24}
-        height={24}
-        alt="current"
-        className="absolute -translate-x-[29px] sm:-translate-x-8 left-0"
+      <span
+        aria-hidden="true"
+        className="absolute -left-8 top-2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ink bg-accent sm:-left-12"
       />
 
-      <div className="grid grid-cols-5 sm:flex items-start gap-4 pl-4">
-        <Image
-          src={companyImg}
-          width={70}
-          height={70}
-          alt="company-image"
-          className="col-span-1"
-        />
+      <div className="flex items-start gap-4 sm:gap-5">
+        <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-surface sm:flex">
+          <Image src={companyImg} width={34} height={34} alt="" />
+        </div>
 
-        {/* ALL THE TEXT*/}
-        <div className={`${styles.timeline} col-span-4`}>
-          <div className="leading-tight">
-            <h1 className="text-2xl sm:text-[2rem] font-bold">{jobTitle}</h1>
-            <p className="text-base sm:text-lg font-bold my-2 sm:my-3">
-              {company} | {jobType}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <h3 className="text-xl font-bold leading-tight sm:text-2xl">
+              {jobTitle}
+            </h3>
+            <p className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-medium text-white/80">
+              {duration}
             </p>
           </div>
-          <p className="text-base sm:text-lg text-white/60 my-3">{duration}</p>
 
-          <ul>
-            {stuffIDid.map((stuff, index) => (
-              <li key={index}>{stuff}</li>
+          <p className="mt-2 font-medium text-white/90">
+            {company}
+            <span className="text-white/60"> · {jobType}</span>
+          </p>
+
+          <ul className="mt-4 flex max-w-prose flex-col gap-2.5 leading-relaxed text-white/80">
+            {highlights.map((highlight) => (
+              <li key={highlight} className="relative pl-5">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-[0.65em] h-1.5 w-1.5 rounded-full bg-accent/70"
+                />
+                {highlight}
+              </li>
             ))}
           </ul>
         </div>
       </div>
-    </div>
+    </motion.li>
   );
 }
