@@ -73,6 +73,77 @@ body {
   }
 }
 
+/*
+ * Hero name signature animation.
+ * Letters rise in one by one, passing from the muted-teal accent through
+ * sand to white — like a signal lighting up, a nod to both the technician
+ * and developer sides of Aidrain's work — while a fine gradient line draws
+ * itself beneath the name. Pure CSS: base styles are the final, visible
+ * state, so the name shows normally if animations are unsupported.
+ */
+.hero-name {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 0.14em;
+}
+
+.hero-name-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero-name-letter {
+  display: inline-block;
+  animation: hero-name-letter 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 38ms);
+}
+
+@keyframes hero-name-letter {
+  0% {
+    opacity: 0;
+    transform: translateY(0.32em);
+    color: #93c5c8;
+  }
+  55% {
+    opacity: 1;
+    color: #e3d3be;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    color: #fff;
+  }
+}
+
+.hero-name-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #93c5c8,
+    #e3d3be 70%,
+    rgb(227 211 190 / 0)
+  );
+  transform-origin: left center;
+  animation: hero-name-line 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.55s both;
+}
+
+@keyframes hero-name-line {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -84,5 +155,11 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Name appears in its final state immediately, no stagger or draw-in. */
+  .hero-name-letter,
+  .hero-name-line {
+    animation: none !important;
   }
 }

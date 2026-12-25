@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { FACTS } from "@/app/data/site";
@@ -7,6 +8,14 @@ import { syne } from "@/app/fonts";
 import { useSectionInView } from "@/app/hooks/useSectionInView";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
+
+// Split once at module level so the hero name can animate letter by letter
+// (see .hero-name-* in globals.css) without re-creating arrays per render.
+const NAME_WORDS = "Aidrain Alcantara".split(" ");
+let letterIndex = 0;
+const NAME_LETTERS = NAME_WORDS.map((word) =>
+  word.split("").map((letter) => ({ letter, index: letterIndex++ })),
+);
 
 export default function Hero() {
   const ref = useSectionInView("home", { threshold: 0.4 });
@@ -32,15 +41,43 @@ export default function Hero() {
           Hello, I&apos;m
         </motion.p>
 
-        <motion.h1
-          {...fadeUp(0.08)}
+        {/*
+          Plain h1 (no JS-driven fade) so the name is visible in SSR/no-JS;
+          the signature animation is pure CSS. Screen readers get the
+          sr-only text; the animated letters are aria-hidden decoration.
+        */}
+        <h1
           className={`${syne.className} text-[clamp(2.3rem,11vw,3.75rem)] font-bold leading-[1.08]`}
         >
-          Aidrain Alcantara
-          <span className="mt-3 block text-[clamp(1.35rem,6vw,2.3rem)] font-semibold leading-snug text-white/90">
+          <span className="sr-only">
+            Aidrain Alcantara — RM / Technician at OSE, Taiwan
+          </span>
+          <span aria-hidden="true" className="hero-name">
+            {NAME_LETTERS.map((word, wordIndex) => (
+              <span key={wordIndex}>
+                <span className="hero-name-word">
+                  {word.map(({ letter, index }) => (
+                    <span
+                      key={index}
+                      className="hero-name-letter"
+                      style={{ "--i": index } as CSSProperties}
+                    >
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+                {wordIndex < NAME_LETTERS.length - 1 ? " " : null}
+              </span>
+            ))}
+            <span className="hero-name-line" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="mt-3 block text-[clamp(1.35rem,6vw,2.3rem)] font-semibold leading-snug text-white/90"
+          >
             RM / Technician at OSE, Taiwan
           </span>
-        </motion.h1>
+        </h1>
 
         <motion.p
           {...fadeUp(0.16)}
