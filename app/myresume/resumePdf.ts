@@ -212,7 +212,7 @@ function buildContent(): string {
 
   // ---- Left column ----
   let y = sectionHeading("Contact", leftX, top, leftW);
-  const contactLabels = ["PHONE", "EMAIL", "ADDRESS", "WEBSITE"];
+  const contactLabels = ["PHONE", "EMAIL", "LOCATION", "WEBSITE"];
   RESUME.contact.forEach((entry, i) => {
     text(contactLabels[i] ?? "CONTACT", leftX, y, { font: "F2", size: 6.8, color: SAND, letterSpacing: 1.4 });
     y = paragraph(entry, leftX, y - 10.5, leftW, { size: 8.6, leading: 11.2 }) - 4;
@@ -261,7 +261,7 @@ function buildContent(): string {
     if (location) {
       ey = paragraph(location, tx, ey - 0.5, tw, { size: 8.2, leading: 10.6, color: MUTED });
     }
-    return ey - 8;
+    return ey - 6;
   };
 
   let ry = sectionHeading("Education", rightX, top, rightW);
@@ -286,7 +286,7 @@ function buildContent(): string {
       dottedLine(leaderStart, leaderEnd, ry - (lines.length - 1) * 11 - 1.5, SAND);
     }
     text(date, 0, ry, { font: "F2", size: 8.3, color: TEAL, align: "right", anchor: rightX + rightW });
-    ry -= lines.length * 11 + 4.5;
+    ry -= lines.length * 10.6 + 3.6;
   }
 
   text("aidra.in/myresume", 0, 42, {

@@ -88,7 +88,7 @@ function Entry({ title, organization, location, dates, last }: EntryProps) {
   );
 }
 
-const CONTACT_LABELS = ["Phone", "Email", "Address", "Website"] as const;
+const CONTACT_LABELS = ["Phone", "Email", "Location", "Website"] as const;
 
 export default function MyResumePage() {
   return (
@@ -237,10 +237,10 @@ export default function MyResumePage() {
             </div>
 
             {/* Right column */}
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-[2.6cqw] border-l border-[#ddd3bf] py-[2.4cqw] pl-[3.2cqw] pr-[0.4cqw]">
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-[2.1cqw] border-l border-[#ddd3bf] py-[2.4cqw] pl-[3.2cqw] pr-[0.4cqw]">
               <section aria-label="Education">
                 <SectionHeading index="05">Education</SectionHeading>
-                <ul className="mt-[1.7cqw] space-y-[1.6cqw]">
+                <ul className="mt-[1.45cqw] space-y-[1.25cqw]">
                   {RESUME.education.map((item, i) => (
                     <Entry
                       key={item.title}
@@ -253,7 +253,7 @@ export default function MyResumePage() {
 
               <section aria-label="Work experience">
                 <SectionHeading index="06">Work Experience</SectionHeading>
-                <ul className="mt-[1.7cqw] space-y-[1.6cqw]">
+                <ul className="mt-[1.45cqw] space-y-[1.25cqw]">
                   {RESUME.workExperience.map((item, i) => (
                     <Entry
                       key={`${item.title}-${item.dates}`}
@@ -266,7 +266,7 @@ export default function MyResumePage() {
 
               <section aria-label="Seminars attended">
                 <SectionHeading index="07">Seminars Attended</SectionHeading>
-                <ul className="mt-[1.7cqw] space-y-[1.05cqw]">
+                <ul className="mt-[1.45cqw] space-y-[0.85cqw]">
                   {RESUME.seminars.map(([title, date]) => (
                     <li
                       key={title}
