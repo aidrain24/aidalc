@@ -7,6 +7,8 @@ import Link from "next/link";
 import type { Certificate } from "@/app/data/site";
 import Tag from "./Tag";
 
+type FolioCardProps = Certificate & { featured?: boolean };
+
 export default function FolioCard({
   title,
   img,
@@ -14,7 +16,8 @@ export default function FolioCard({
   liveLink,
   about,
   stack,
-}: Certificate) {
+  featured = false,
+}: FolioCardProps) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -23,21 +26,45 @@ export default function FolioCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }}
-      className="group grid gap-5 rounded-3xl border border-white/10 bg-surface p-5 shadow-card transition-colors hover:border-accent/40 sm:gap-6 sm:p-7 lg:grid-cols-12 lg:gap-10"
+      className={`group glass-panel relative flex flex-col overflow-hidden rounded-[1.75rem] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6 ${
+        featured ? "lg:col-span-2 lg:grid lg:grid-cols-12 lg:gap-8 lg:p-7" : ""
+      }`}
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-white/5 sm:aspect-[4/3] lg:col-span-5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl opacity-0 transition duration-500 group-hover:opacity-100"
+      />
+      <div
+        className={`relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] ${
+          featured ? "lg:col-span-5 lg:aspect-auto lg:min-h-[17rem]" : ""
+        }`}
+      >
         <Image
           src={img}
           alt={`${title} certificate`}
           fill
-          sizes="(min-width: 1024px) 460px, (min-width: 640px) 88vw, 84vw"
-          className="object-contain p-3 transition duration-500 group-hover:scale-[1.02]"
+          sizes={
+            featured
+              ? "(min-width: 1024px) 460px, 88vw"
+              : "(min-width: 1024px) 540px, 88vw"
+          }
+          className="object-contain p-4 transition duration-500 group-hover:scale-[1.03]"
         />
+        <span
+          aria-hidden="true"
+          className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sand backdrop-blur"
+        >
+          Certificate
+        </span>
       </div>
 
-      <div className="flex flex-col justify-center gap-4 lg:col-span-7">
+      <div
+        className={`relative flex flex-1 flex-col justify-center gap-4 pt-6 ${
+          featured ? "lg:col-span-7 lg:pt-0" : ""
+        }`}
+      >
         <div className="flex items-start justify-between gap-4">
-          <h3 className="min-w-0 break-words text-[1.65rem] font-bold leading-tight sm:text-3xl">
+          <h3 className="min-w-0 break-words text-[1.55rem] font-bold leading-tight sm:text-3xl">
             {title}
           </h3>
           {(liveLink || gitLink) && (
@@ -70,7 +97,7 @@ export default function FolioCard({
 
         <p className="max-w-prose break-words leading-relaxed text-white/80">{about}</p>
 
-        <ul className="flex flex-wrap gap-2" aria-label={`${title} skills`}>
+        <ul className="mt-auto flex flex-wrap gap-2 pt-1" aria-label={`${title} skills`}>
           {stack.map((tech) => (
             <Tag key={tech}>{tech}</Tag>
           ))}

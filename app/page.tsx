@@ -8,7 +8,7 @@ import BackToTop from "./components/ui/BackToTop";
 
 export default function Home() {
   return (
-    <main id="main-content">
+    <main id="main-content" className="home-shell">
       <Hero />
       <Skills />
       <Works />

@@ -10,12 +10,22 @@ export default function Works() {
   const ref = useSectionInView("work", { threshold: 0.1 });
 
   return (
-    <section ref={ref} id="work" className="border-t border-white/5 py-16 sm:py-20 md:py-28">
-      <Title eyebrow="Credentials">Certificates</Title>
+    <section
+      ref={ref}
+      id="work"
+      className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
+    >
+      <Title eyebrow="Credentials" index="02">
+        Certificates
+      </Title>
 
-      <div className="flex flex-col gap-5 sm:gap-6 md:gap-8">
-        {CERTIFICATES.map((certificate) => (
-          <FolioCard key={certificate.title} {...certificate} />
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+        {CERTIFICATES.map((certificate, index) => (
+          <FolioCard
+            key={certificate.title}
+            {...certificate}
+            featured={index === 0}
+          />
         ))}
       </div>
 

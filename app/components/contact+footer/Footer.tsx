@@ -12,10 +12,15 @@ export default function Footer() {
   return (
     <footer
       id="footer"
-      className="flex flex-col items-center justify-center gap-x-8 gap-y-3 border-t border-white/10 py-8 text-center text-[15px] text-white/75 md:flex-row md:flex-wrap md:justify-between md:text-left"
+      className="relative flex flex-col items-center justify-center gap-x-8 gap-y-3 border-t border-white/10 py-10 text-center text-[15px] text-white/75 md:flex-row md:flex-wrap md:justify-between md:text-left"
     >
       <p>
-        © {year} Aidrain Alcantara. All rights reserved.
+        © {year} Aidrain Alcantara{" "}
+        <span lang="zh-Hant" className="text-sand/90">坎塔拉</span>. All
+        rights reserved.
+        <span className="mt-1 block text-[13px] uppercase tracking-[0.22em] text-white/45 md:mt-0 md:inline md:pl-3">
+          Personal portfolio · Taiwan
+        </span>
       </p>
 
       <nav aria-label="Profiles">

@@ -18,7 +18,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-surface/95 p-4 shadow-soft backdrop-blur sm:p-5 lg:hidden"
+      className="gradient-ring mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-ink/85 p-4 shadow-soft backdrop-blur-xl sm:p-5 lg:hidden"
     >
       <nav aria-label="Primary">
         <ul className="flex flex-col">
@@ -30,8 +30,10 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
                   href={item.href}
                   onClick={onClose}
                   aria-current={active ? "true" : undefined}
-                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 py-3 text-lg transition hover:bg-white/5 ${
-                    active ? "font-semibold text-white" : "text-white/80"
+                  className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-lg transition hover:bg-white/[0.06] ${
+                    active
+                      ? "bg-accent/15 font-semibold text-white shadow-[inset_0_0_0_1px_rgb(147_197_200/0.35)]"
+                      : "text-white/80"
                   }`}
                 >
                   {item.label}
@@ -56,7 +58,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={link.label}
-            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-white/5 text-2xl text-white/90 transition hover:bg-white/10"
+            className="flex h-12 flex-1 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-2xl text-white/90 transition hover:border-accent/50 hover:text-accent"
           >
             {link.image ? (
               <Image src={link.image} alt="" width={28} height={28} />

@@ -17,6 +17,8 @@ const config: Config = {
       boxShadow: {
         soft: "0 24px 60px -24px rgb(0 0 0 / 0.55)",
         card: "0 16px 40px -20px rgb(0 0 0 / 0.5)",
+        glow: "0 0 0 1px rgb(147 197 200 / 0.22), 0 18px 44px -18px rgb(147 197 200 / 0.35)",
+        lift: "0 28px 56px -24px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(147 197 200 / 0.18)",
       },
     },
   },
