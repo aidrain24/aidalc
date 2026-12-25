@@ -9,12 +9,22 @@ export default function Timeline() {
   const ref = useSectionInView("experience", { threshold: 0.1 });
 
   return (
-    <div ref={ref} id="experience" className="mt-20 scroll-mt-28 sm:mt-24 md:mt-32">
-      <Title eyebrow="Career">Work experience</Title>
+    <div ref={ref} id="experience" className="mt-24 scroll-mt-28 sm:mt-28 md:mt-36">
+      <Title eyebrow="Career" index="03">
+        Work experience
+      </Title>
 
-      <ol className="relative ml-1 flex flex-col gap-10 border-l border-white/10 pl-7 sm:ml-4 sm:gap-12 sm:pl-12">
-        {TIMELINE.map((entry) => (
-          <TimelineItem key={`${entry.jobTitle}-${entry.duration}`} {...entry} />
+      <ol className="relative ml-2 flex flex-col gap-5 pl-8 sm:ml-5 sm:gap-6 sm:pl-14">
+        <span
+          aria-hidden="true"
+          className="absolute bottom-6 left-0 top-6 w-px bg-gradient-to-b from-accent/80 via-white/20 to-sand/40"
+        />
+        {TIMELINE.map((entry, index) => (
+          <TimelineItem
+            key={`${entry.jobTitle}-${entry.duration}`}
+            {...entry}
+            current={index === 0}
+          />
         ))}
       </ol>
     </div>

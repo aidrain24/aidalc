@@ -29,7 +29,7 @@ const TOAST_OPTIONS = {
 } as const;
 
 const inputClassName =
-  "min-h-12 w-full rounded-xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/40 transition focus:border-accent focus:outline-none";
+  "min-h-12 w-full rounded-2xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/55 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
 
 function Field({
   id,
@@ -116,14 +116,21 @@ export default function Contact() {
       <section
         ref={ref}
         id="contact"
-        className="border-t border-white/5 py-16 sm:py-20 md:py-28"
+        className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
       >
-        <div className="rounded-[1.75rem] border border-white/10 bg-surface px-5 py-8 shadow-soft sm:rounded-[2rem] sm:px-10 sm:py-10 md:px-14 md:py-14">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-accent">
-            Contact
-          </p>
+        <div className="glass-panel gradient-ring relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12 md:px-14 md:py-16">
+          <div aria-hidden="true" className="aurora-blob pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/15 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-sand/10 blur-3xl" />
+          <div className="relative">
+          <div className="mb-4 flex items-center gap-3 sm:gap-4">
+            <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10 text-[12px] font-bold tracking-widest text-accent">05</span>
+            <p className="shrink-0 text-[13px] font-semibold uppercase tracking-[0.24em] text-accent sm:text-sm">
+              Contact
+            </p>
+            <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-gradient-to-r from-accent/50 via-white/15 to-transparent" />
+          </div>
           <h2
-            className={`${syne.className} max-w-2xl break-words text-[1.9rem] font-bold leading-tight sm:text-4xl md:text-5xl`}
+            className={`${syne.className} max-w-2xl break-words text-[2.1rem] font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl`}
           >
             Say hello
           </h2>
@@ -145,7 +152,7 @@ export default function Contact() {
             aria-expanded={formOpen}
             aria-controls="contact-form"
             onClick={() => setFormOpen((open) => !open)}
-            className="mt-8 flex min-h-12 w-full items-center justify-center rounded-full bg-white px-7 py-3.5 font-semibold text-ink transition hover:bg-sand min-[480px]:w-auto min-[480px]:inline-flex"
+            className="btn-primary mt-9 flex min-h-12 w-full items-center justify-center rounded-full px-7 py-3.5 font-semibold transition hover:brightness-110 min-[480px]:inline-flex min-[480px]:w-auto"
           >
             {formOpen ? "Close form" : "Send a message"}
           </button>
@@ -207,7 +214,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60 min-[480px]:w-fit"
+                    className="btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 min-[480px]:w-fit"
                   >
                     {sending ? "Sending…" : "Send message"}
                     <Icon icon="lucide:send" aria-hidden="true" />
@@ -216,6 +223,7 @@ export default function Contact() {
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
         </div>
       </section>
       <ToastContainer />
