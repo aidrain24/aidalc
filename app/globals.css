@@ -190,3 +190,34 @@ body {
     animation: none !important;
   }
 }
+
+/*
+ * Print: /myresume prints as just the A4 sheet — no page chrome,
+ * no buttons, borders and sidebar tint preserved.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .resume-page {
+    padding: 0 !important;
+  }
+
+  .resume-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

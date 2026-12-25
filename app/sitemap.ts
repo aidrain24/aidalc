@@ -9,5 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     // /contactme is intentionally omitted: it carries Aidrain's exact
     // dormitory address and is meant for QR-code/direct access only.
+    // /myresume is likewise omitted: it contains personal information
+    // and is meant for direct-link access only.
   ];
 }

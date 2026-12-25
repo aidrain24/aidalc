@@ -36,7 +36,8 @@ export default function Header() {
 
   // The /contactme QR landing page is deliberately nav-free: a finder who
   // scans the code should see only who Aidrain is and how to reach him.
-  if (pathname === "/contactme") return null;
+  // /myresume is likewise a clean document page with its own back link.
+  if (pathname === "/contactme" || pathname === "/myresume") return null;
 
   return (
     <header className="fixed left-1/2 top-4 z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-6">
