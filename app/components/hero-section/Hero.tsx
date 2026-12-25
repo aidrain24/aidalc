@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
@@ -21,6 +21,22 @@ const NAME_LETTERS = NAME_WORDS.map((word) =>
 export default function Hero() {
   const ref = useSectionInView("home", { threshold: 0.4 });
   const reduceMotion = useReducedMotion();
+
+  // Pause the continuous name animation while the hero is off-screen so
+  // the loop costs nothing when scrolled away. Starts visible so the
+  // entrance plays immediately (and SSR/no-JS shows the final state).
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const [nameVisible, setNameVisible] = useState(true);
+  useEffect(() => {
+    const el = nameRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setNameVisible(entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const fadeUp = (delay: number) => ({
     initial: reduceMotion ? false : { opacity: 0, y: 18 },
@@ -67,7 +83,11 @@ export default function Hero() {
           <span className="sr-only">
             Aidrain Alcantara 坎塔拉 — RM / Technician at OSE, Taiwan
           </span>
-          <span aria-hidden="true" className="hero-name">
+          <span
+            ref={nameRef}
+            aria-hidden="true"
+            className={`hero-name${nameVisible ? "" : " hero-name--paused"}`}
+          >
             {NAME_LETTERS.map((word, wordIndex) => (
               <span key={wordIndex}>
                 <span className="hero-name-word">

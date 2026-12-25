@@ -90,17 +90,50 @@ body {
 
 /*
  * Hero name signature animation.
- * Letters rise in one by one, passing from the muted-teal accent through
- * sand to white — like a signal lighting up, a nod to both the technician
- * and developer sides of Aidrain's work — while a fine gradient line draws
- * itself beneath the name. Pure CSS: base styles are the final, visible
- * state, so the name shows normally if animations are unsupported.
+ * Entrance: letters rise in one by one, passing from the muted-teal
+ * accent through sand to white — like a signal lighting up, a nod to
+ * both the technician and developer sides of Aidrain's work — while a
+ * fine gradient line draws itself beneath the name.
+ * Continuous loop: after the entrance, a slow teal-to-sand shimmer
+ * travels through the letters one by one (staggered by --i), the
+ * underline gradient keeps flowing, the whole name breathes with a
+ * faint glow, and the Chinese name pulses softly in sand as the
+ * signal reaches it. One shared 7.5s cycle keeps everything in sync.
+ * No letter movement in the loop, so reading is never disturbed.
+ * Pure CSS: base styles are the final, visible state, so the name
+ * shows normally if animations are unsupported. The loop pauses
+ * while the hero is off-screen (.hero-name--paused, set from Hero.tsx).
  */
 .hero-name {
   position: relative;
   display: inline-block;
   max-width: 100%;
   padding-bottom: 0.14em;
+  animation: hero-name-breathe 7.5s ease-in-out 1.2s infinite;
+}
+
+/* Gentle breathing glow around the whole name (drop-shadow follows the
+   glyph shapes; kept faint so it reads as ambience, not neon). */
+@keyframes hero-name-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(147 197 200 / 0));
+  }
+  45% {
+    filter: drop-shadow(0 0 14px rgb(147 197 200 / 0.16));
+  }
+  65% {
+    filter: drop-shadow(0 0 14px rgb(227 211 190 / 0.13));
+  }
+}
+
+/* Paused by IntersectionObserver in Hero.tsx when scrolled away, so the
+   loop costs nothing while the hero is off-screen. */
+.hero-name--paused,
+.hero-name--paused .hero-name-letter,
+.hero-name--paused .hero-name-chinese,
+.hero-name--paused .hero-name-line {
+  animation-play-state: paused;
 }
 
 .hero-name-word {
@@ -131,6 +164,65 @@ body {
   }
 }
 
+/*
+ * Continuous shimmer: each letter carries a wide white -> teal -> sand
+ * -> white gradient clipped to the glyph; animating background-position
+ * sweeps the colored band across the letter. The per-letter delay makes
+ * the band travel through the name like a signal, then rest in white
+ * for the remainder of the cycle. Every stop is a light color, so the
+ * name stays readable at every point in the loop. The flow animation is
+ * listed after the entrance so it takes over once it starts; before its
+ * delay elapses (fill: none) the entrance/final white state shows.
+ */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-name-letter {
+    animation:
+      hero-name-letter 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+      hero-name-flow 7.5s ease-in-out infinite;
+    animation-delay:
+      calc(120ms + var(--i, 0) * 38ms),
+      calc(1050ms + var(--i, 0) * 85ms);
+  }
+}
+
+@keyframes hero-name-flow {
+  0%,
+  100% {
+    background-image: linear-gradient(
+      100deg,
+      #fff 0%,
+      #fff 34%,
+      #93c5c8 47%,
+      #e3d3be 57%,
+      #fff 70%,
+      #fff 100%
+    );
+    background-size: 240% 100%;
+    background-position: 115% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  55% {
+    background-image: linear-gradient(
+      100deg,
+      #fff 0%,
+      #fff 34%,
+      #93c5c8 47%,
+      #e3d3be 57%,
+      #fff 70%,
+      #fff 100%
+    );
+    background-size: 240% 100%;
+    background-position: -15% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
 /* Chinese name beside the English name: smaller, sand, fades in as the
    last letters land. Inline-block + nowrap so it wraps as one unit on
    narrow phones instead of breaking mid-name. */
@@ -143,7 +235,9 @@ body {
   letter-spacing: 0.08em;
   color: #e3d3be;
   vertical-align: 0.12em;
-  animation: hero-name-chinese 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.72s both;
+  animation:
+    hero-name-chinese 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.72s both,
+    hero-name-chinese-glow 7.5s ease-in-out 2.35s infinite;
 }
 
 @keyframes hero-name-chinese {
@@ -157,6 +251,20 @@ body {
   }
 }
 
+/* Soft sand glow as the traveling signal reaches the Chinese name,
+   on the same 7.5s cycle as the letters. */
+@keyframes hero-name-chinese-glow {
+  0%,
+  100% {
+    color: #e3d3be;
+    text-shadow: 0 0 0 rgb(227 211 190 / 0);
+  }
+  45% {
+    color: #f4e8d5;
+    text-shadow: 0 0 16px rgb(227 211 190 / 0.45);
+  }
+}
+
 .hero-name-line {
   position: absolute;
   left: 0;
@@ -164,14 +272,23 @@ body {
   width: 100%;
   height: 3px;
   border-radius: 999px;
+  /* Repeating teal/sand gradient at 200% width so the flow loop below
+     is seamless; the mask keeps the elegant fade at the right end. */
   background: linear-gradient(
     90deg,
-    #93c5c8,
-    #e3d3be 70%,
-    rgb(227 211 190 / 0)
+    #93c5c8 0%,
+    #e3d3be 25%,
+    #93c5c8 50%,
+    #e3d3be 75%,
+    #93c5c8 100%
   );
+  background-size: 200% 100%;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
   transform-origin: left center;
-  animation: hero-name-line 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.55s both;
+  animation:
+    hero-name-line 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.55s both,
+    hero-name-line-flow 7.5s linear 1.45s infinite;
 }
 
 @keyframes hero-name-line {
@@ -182,6 +299,17 @@ body {
   to {
     opacity: 1;
     transform: scaleX(1);
+  }
+}
+
+/* Gradient keeps flowing rightward under the name, one repeat per
+   7.5s cycle, synced with the letter shimmer. */
+@keyframes hero-name-line-flow {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0% 50%;
   }
 }
 
@@ -198,7 +326,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 
-  /* Name appears in its final state immediately, no stagger or draw-in. */
+  /* Name appears in its final state immediately: no stagger, draw-in,
+     shimmer, glow, or underline flow. */
+  .hero-name,
   .hero-name-letter,
   .hero-name-chinese,
   .hero-name-line {
