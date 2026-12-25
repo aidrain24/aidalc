@@ -285,43 +285,15 @@ export default function ContactDownloads({
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-        <a
-          href={CARD_FRONT}
-          download="aidrain-calling-card-front.svg"
-          aria-label="Download calling card front for Aidrain Alcantara (SVG, for printing or sharing)"
-          className={buttonClass}
-        >
-          {downloadIcon}
-          <span>
-            Download front
-            <span lang="zh-Hant" className="block text-sm font-medium text-white/65">
-              下載正面
-            </span>
-          </span>
-        </a>
+      <div className="mt-3">
 
-        <a
-          href={CARD_BACK}
-          download="aidrain-calling-card-back.svg"
-          aria-label="Download calling card back with QR code for Aidrain Alcantara (SVG, for printing or sharing)"
-          className={buttonClass}
-        >
-          {downloadIcon}
-          <span>
-            Download back (QR)
-            <span lang="zh-Hant" className="block text-sm font-medium text-white/65">
-              下載背面（QR）
-            </span>
-          </span>
-        </a>
 
         <button
           type="button"
           onClick={downloadPdf}
           disabled={pdfState === "working"}
           aria-label="Download one-page PDF with both sides of Aidrain Alcantara's calling card at print size"
-          className={`${buttonClass} min-[480px]:col-span-2 disabled:cursor-wait disabled:opacity-70`}
+          className={`${buttonClass} w-full disabled:cursor-wait disabled:opacity-70`}
         >
           {downloadIcon}
           <span>
@@ -337,10 +309,10 @@ export default function ContactDownloads({
 
       {pdfState === "error" ? (
         <p role="alert" className="mt-3 text-center text-sm text-white/75">
-          The PDF could not be made on this device — please download the
-          front and back above instead.
+          The PDF could not be made on this device — please try again, or
+          save my contact below instead.
           <span lang="zh-Hant" className="block">
-            此裝置無法產生 PDF，請改下載上方的正面與背面。
+            此裝置無法產生 PDF，請再試一次，或改儲存下方聯絡人。
           </span>
         </p>
       ) : null}
