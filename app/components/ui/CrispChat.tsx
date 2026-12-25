@@ -24,8 +24,8 @@ const DEFAULT_CRISP_WEBSITE_ID = "c73ded56-bf35-471f-99b3-556ba3767489";
  *
  * Uses Aidrain's Crisp workspace by default;
  * NEXT_PUBLIC_CRISP_WEBSITE_ID can override it per environment.
- * It never loads on /contactme — that QR finder page stays clean, with
- * the contact buttons as the only action. If a visitor navigates there
+ * It never loads on /contactme or /myresume — those document pages
+ * stay clean. If a visitor navigates there
  * from another page after Crisp has loaded, the bubble is hidden and
  * shown again when they leave.
  */
@@ -37,12 +37,12 @@ export default function CrispChat() {
   useEffect(() => {
     if (!websiteId) return;
 
-    const isContactMe = pathname === "/contactme";
+    const isContactMe = pathname === "/contactme" || pathname === "/myresume";
     const scriptLoaded = Boolean(document.getElementById(CRISP_SCRIPT_ID));
 
     if (isContactMe) {
       // Don't load Crisp here at all. If it already loaded on another
-      // page, just hide the bubble while on /contactme.
+      // page, just hide the bubble while on those pages.
       if (scriptLoaded) window.$crisp?.push(["do", "chat:hide"]);
       return;
     }
