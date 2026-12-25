@@ -1,24 +1,28 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import React, { useRef } from "react";
-import { Syne } from "next/font/google";
+"use client";
 
-const syne = Syne({ subsets: ["latin"] });
+import { syne } from "@/app/fonts";
+import AnimatedTitle from "./AnimatedTitle";
 
-export default function Title({ children }: { children: React.ReactNode }) {
-  const titleRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: titleRef,
-  });
+type TitleProps = {
+  children: string;
+  eyebrow?: string;
+};
 
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.8, 0.6]);
-
+/** Consistent section heading: small accent eyebrow, then the title. */
+export default function Title({ children, eyebrow }: TitleProps) {
   return (
-    <motion.h1
-      ref={titleRef}
-      style={{ opacity }}
-      className={`uppercase ${syne.className} text-4xl md:text-5xl xl:text-6xl font-bold`}
-    >
-      {children}
-    </motion.h1>
+    <div className="mb-10 md:mb-14">
+      {eyebrow ? (
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-accent">
+          {eyebrow}
+        </p>
+      ) : null}
+      <AnimatedTitle
+        className={`${syne.className} text-4xl font-bold leading-tight md:text-5xl`}
+      >
+        {children}
+      </AnimatedTitle>
+      <div aria-hidden="true" className="mt-5 h-px w-16 bg-accent/70" />
+    </div>
   );
 }

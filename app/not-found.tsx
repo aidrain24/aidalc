@@ -1,37 +1,23 @@
-// "use client";
-import Link from "next/link";
-import { Syne } from "next/font/google";
 import Image from "next/image";
-import { useView } from "@/contexts/ViewContext";
-import { useEffect } from "react";
+import Link from "next/link";
+import { syne } from "./fonts";
 
-const syne = Syne({ subsets: ["latin"] });
-
-function NotFound() {
-  // const { setSectionInView } = useView();
-
-  // useEffect(() => {
-  //   setSectionInView("");
-  // });
-
+export default function NotFound() {
   return (
-    <main className="text-center space-y-6">
-      <div className="grid grid-cols-20 md:flex gap-1 md:gap-4 pt-[40vh] pb-10 justify-center w-full text-center">
-        <h1 className="text-xl col-span-17 md:text-7xl font-bold text-center">
-          Page not found
-        </h1>
-        <div className="relative col-span-3">
-          <Image className="w-fit" src="/pnf.svg" fill alt="remorse" />
-        </div>
-      </div>
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 text-center">
+      <Image src="/pnf.svg" width={120} height={120} alt="" />
+      <h1 className={`${syne.className} text-4xl font-bold md:text-6xl`}>
+        Page not found
+      </h1>
+      <p className="max-w-md text-white/75">
+        The page you are looking for does not exist or may have moved.
+      </p>
       <Link
         href="/"
-        className={`text-2xl font-semibold px-3 py-2 uppercase ${syne.className} hover:bg-white hover:text-[#08233b] duration-300 rounded-xl border-2 border-white leading-none`}
+        className="rounded-full border border-white/30 px-6 py-3 font-semibold transition hover:border-accent hover:text-accent"
       >
-        Come back home
+        Back to home
       </Link>
     </main>
   );
 }
-
-export default NotFound;

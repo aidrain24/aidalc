@@ -1,85 +1,98 @@
 "use client";
-import { useView } from "@/contexts/ViewContext";
+
+import { AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { NAV_ITEMS, SOCIAL_LINKS } from "@/app/data/site";
+import { useView } from "@/contexts/ViewContext";
 import MobileMenu from "./MobileMenu";
-import { AnimatePresence, motion } from "framer-motion";
 
 export default function Header() {
   const { sectionInView } = useView();
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <>
-      <div className="fixed max-w-[90%] xl:max-w-[1223px] w-full z-10 select-none">
-        <div className="flex justify-between items-center px-6 py-4 rounded-2xl bg-gradient-to-r from-[#d9d9d91f] to-[#7373731f] mt-4 sm:mt-8 std-backdrop-blur">
-          <Image
-            src="/aid-logo.svg"
-            width={32}
-            height={36}
-            alt="logo"
-            className="select-none"
-          />
-          <Icon
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="cursor-pointer flex sm:hidden text-2xl"
-            icon={`${menuOpen ? "gg:close" : "lucide:menu"}`}
-          />
+    <header className="fixed left-1/2 top-4 z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-6">
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface/95 px-5 py-3 shadow-soft backdrop-blur sm:px-6">
+        <Link
+          href="#home"
+          aria-label="Aidrain Alcantara — home"
+          className="flex shrink-0 items-center gap-3"
+        >
+          <Image src="/aid-logo.svg" width={30} height={33} alt="" priority />
+          <span className="hidden font-semibold tracking-wide md:block">
+            Aidrain Alcantara
+          </span>
+        </Link>
 
-          <ul className="hidden sm:flex gap-8 lg:gap-12 text-white/25">
-            <Link
-              href="#home"
-              className={`${sectionInView === "home" && "text-white"} `}
-            >
-              Home
-            </Link>
-            <Link
-              href="#work"
-              className={`${sectionInView === "work" && "text-white"} `}
-            >
-              Work
-            </Link>
-            <Link
-              href="#about"
-              className={`${sectionInView === "about" && "text-white"} `}
-            >
-              About
-            </Link>
-            <Link
-              href="#contact"
-              className={`${sectionInView === "contact" && "text-white"} `}
-            >
-              Contact
-            </Link>
+        <nav aria-label="Primary" className="hidden sm:block">
+          <ul className="flex items-center gap-6 text-[15px] text-white/75 lg:gap-9">
+            {NAV_ITEMS.map((item) => {
+              const active = sectionInView === item.section;
+              return (
+                <li key={item.section}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "true" : undefined}
+                    className={`rounded-full px-1 py-2 transition hover:text-white ${
+                      active
+                        ? "font-semibold text-white underline decoration-accent decoration-2 underline-offset-8"
+                        : ""
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-          <div className="gap-5 text-xl hidden sm:flex">
-            <Link target="_blank" href="https://www.facebook.com/messages/t/100000525454146">
-              <Icon icon="hugeicons:messenger" />
+        </nav>
+
+        <div className="hidden items-center gap-1 sm:flex">
+          {SOCIAL_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.label}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-xl text-white/80 transition hover:bg-white/5 hover:text-white"
+            >
+              {link.image ? (
+                <Image src={link.image} alt="" width={24} height={24} />
+              ) : (
+                <Icon icon={link.icon ?? ""} />
+              )}
             </Link>
-            <Link target="_blank" href="http://facebook.com/aidrain24">
-              <Icon icon="entypo-social:facebook" />
-            </Link>
-            <Link target="_blank" href="https://github.com/aidrain24">
-              <Icon icon="hugeicons:github" />
-            </Link>
-            <Link target="_blank" href="https://www.onlinejobs.ph/jobseekers/info/3848380">
-        
-              <img 
-          src="/onlinejobsph.png" 
-          alt="OnlineJobs.ph Logo" 
-          style={{ width: '30px', height: '30px' }} 
-        />
-   
-            </Link>
-          </div>
+          ))}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-2xl text-white/90 transition hover:bg-white/5 sm:hidden"
+        >
+          <Icon icon={menuOpen ? "gg:close" : "lucide:menu"} />
+        </button>
       </div>
 
       <AnimatePresence>
-        {menuOpen && <MobileMenu onMenuOpen={setMenuOpen} />}
+        {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
       </AnimatePresence>
-    </>
+    </header>
   );
 }

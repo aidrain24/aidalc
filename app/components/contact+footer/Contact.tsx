@@ -1,91 +1,113 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
-import { Syne } from "next/font/google";
-import { useView } from "@/contexts/ViewContext";
 
-// @ts-ignore
-import "intersection-observer";
-import { useInView } from "react-intersection-observer";
-import { AnimatePresence, motion } from "framer-motion";
-import AnimatedTitle from "../ui/AnimatedTitle";
-import Link from "next/link";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import { useForm } from "react-hook-form";
 import emailjs from "@emailjs/browser";
-import { ToastContainer, toast } from "react-toastify";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { useRef, useState } from "react";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
+import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { syne } from "@/app/fonts";
+import { useSectionInView } from "@/app/hooks/useSectionInView";
 
-const syne = Syne({ subsets: ["latin"] });
+type ContactFormValues = {
+  userName: string;
+  userEmail: string;
+  userMessage: string;
+};
+
+const TOAST_OPTIONS = {
+  position: "bottom-left",
+  autoClose: 3000,
+  hideProgressBar: false,
+  closeOnClick: true,
+  pauseOnHover: true,
+  draggable: true,
+  theme: "dark",
+  className: "custom-toast font-kumbhSans",
+} as const;
+
+const inputClassName =
+  "w-full rounded-xl border border-white/15 bg-ink/60 px-4 py-3 text-white placeholder:text-white/40 transition focus:border-accent focus:outline-none";
+
+function Field({
+  id,
+  label,
+  error,
+  registration,
+  type = "text",
+  autoComplete,
+  rows,
+}: {
+  id: keyof ContactFormValues;
+  label: string;
+  error?: string;
+  registration: UseFormRegisterReturn;
+  type?: string;
+  autoComplete?: string;
+  rows?: number;
+}) {
+  const errorId = `${id}-error`;
+  const shared = {
+    id,
+    autoComplete,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? errorId : undefined,
+    className: inputClassName,
+    ...registration,
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-medium text-white/85">
+        {label}
+      </label>
+      {rows ? (
+        <textarea {...shared} rows={rows} />
+      ) : (
+        <input {...shared} type={type} />
+      )}
+      {error && (
+        <span id={errorId} role="alert" className="text-sm text-red-300">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function Contact() {
-  const { setSectionInView } = useView();
-  const [viewCount, setViewCount] = useState<number>(0);
-  const [formDisplay, setFormDisplay] = useState<boolean>(false);
-
-  const { ref, inView } = useInView({
-    threshold: 0.25,
-    rootMargin: "-100px 0px",
-  });
-
-  useEffect(() => {
-    if (inView) setSectionInView("contact");
-  }, [inView, setSectionInView]);
-
-  useEffect(() => {
-    if (inView) {
-      setViewCount((c) => c + 1);
-    }
-  }, [inView, setSectionInView]);
-
-  const { formState, register, handleSubmit, reset } = useForm();
-  const { errors } = formState;
-
-  // For email.js
+  const ref = useSectionInView("contact", { threshold: 0.25 });
+  const reduceMotion = useReducedMotion();
+  const [formOpen, setFormOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  function onSubmit(data: any) {
-    console.log(data);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormValues>();
 
-    emailjs
-      .sendForm(
-
+  async function onSubmit() {
+    if (!formRef.current || sending) return;
+    setSending(true);
+    try {
+      await emailjs.sendForm(
         `${process.env.NEXT_PUBLIC_SERVICE_ID}`,
         `${process.env.NEXT_PUBLIC_TEMPLATE_ID}`,
-        formRef.current as HTMLFormElement,
-        {
-          publicKey: `${process.env.NEXT_PUBLIC_PUBLIC_KEY}`,
-        }
-      )
-      .then(
-        () => {
-          console.log("SUCCESS!");
-          toast.success("Message sent", {
-            position: "bottom-left",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "dark",
-            className: `custom-toast font-kumbhSans`,
-          });
-          reset();
-          setTimeout(() => setFormDisplay(!formDisplay), 5000);
-        },
-        (error) => {
-          console.log("FAILED...", error.text);
-          toast.error("Message not sent, check your network", {
-            position: "bottom-left",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "dark",
-            className: `custom-toast font-kumbhSans`,
-          });
-        }
+        formRef.current,
+        { publicKey: `${process.env.NEXT_PUBLIC_PUBLIC_KEY}` },
       );
+      toast.success("Message sent", TOAST_OPTIONS);
+      reset();
+      window.setTimeout(() => setFormOpen(false), 1200);
+    } catch {
+      toast.error("Message not sent, check your network", TOAST_OPTIONS);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -93,175 +115,99 @@ export default function Contact() {
       <section
         ref={ref}
         id="contact"
-        style={{
-          transform: `${
-            formDisplay
-              ? "perspective(300px) rotateY(-180deg)"
-              : "perspective(300px) rotateY(-360deg)"
-          }`,
-        }}
-        className={`overflow-y-hidden card mt-12 sm:mt-16 md:mt-[100px] px-6 py-4 md:py-10 lg:py-12 flex flex-col lg:items-center lg:flex-row justify-between rounded-2xl bg-gradient-to-r from-[#d9d9d91f] to-[#7373731f]`}
+        className="border-t border-white/5 py-20 md:py-28"
       >
-        {!formDisplay ? (
-          <div
-            className={` ${
-              syne.className
-            } flex justify-between items-center w-full duration-1000 ${
-              formDisplay && "opacity-0"
-            }`}
+        <div className="rounded-[2rem] border border-white/10 bg-surface px-6 py-10 shadow-soft sm:px-10 md:px-14 md:py-14">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-accent">
+            Contact
+          </p>
+          <h2
+            className={`${syne.className} max-w-2xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl`}
           >
-            <div className="inline w-full">
-              <AnimatedTitle
-                wordSpace={"mr-2 md:mr-[12px]"}
-                charSpace={"mr-[0.001em]"}
-                className="text-xl sm:text-2xl md:text-[32px] lg:text-[40px] font-bold"
+            Got a project in mind?
+          </h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+            I&apos;m based in Taiwan and open to remote Zoho freelance or
+            part-time work. Send a message and I&apos;ll get back to you.
+          </p>
+
+          <button
+            type="button"
+            aria-expanded={formOpen}
+            aria-controls="contact-form"
+            onClick={() => setFormOpen((open) => !open)}
+            className="mt-8 rounded-full bg-white px-7 py-3.5 font-semibold text-ink transition hover:bg-sand"
+          >
+            {formOpen ? "Close form" : "Contact me"}
+          </button>
+
+          <AnimatePresence initial={false}>
+            {formOpen && (
+              <motion.div
+                id="contact-form"
+                initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                className="overflow-hidden"
               >
-                GOT A PROJECT IN MIND?
-              </AnimatedTitle>
-              <Link href="#footer" data-no-blobity>
-                <span
-                  data-blobity
-                  onClick={() => {
-                    setFormDisplay(!formDisplay);
-                  }}
-                  className="sm:mt-0 text-xl sm:text-2xl md:text-[32px] w-fit underline lg:text-[40px] font-bold leading-tight hidden sm:block lg:hidden"
-                >
-                  CONTACT ME
-                </span>
-              </Link>
-            </div>
-            <Link href="#footer">
-              <button
-                className={`text-base ml-auto mt-6 lg:mt-0 lg:ml-0 block sm:hidden lg:block lg:text-2xl font-semibold px-4 py-2 md:px-3 lg:py-4 rounded-xl border-2 border-white leading-none ${
-                  viewCount <= 1 && "duration-500 delay-[1500ms]"
-                } ${
-                  inView
-                    ? " opacity-100 translate-y-0"
-                    : "opacity-0 translate-y-16"
-                }`}
-                data-blobity-radius="12"
-                onClick={() => {
-                  setFormDisplay(!formDisplay);
-                }}
-              >
-                CONTACT&nbsp;ME
-              </button>
-            </Link>
-          </div>
-        ) : (
-          <AnimatePresence>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.2 }}
-              exit={{ opacity: 0 }}
-              style={{
-                transform: `${
-                  formDisplay
-                    ? "perspective(300px) rotateY(-180deg)"
-                    : "perspective(300px) rotateY(0deg)"
-                }`,
-              }}
-              className="w-full"
-            >
-              <div className="ml-auto float-right md:absolute right-0 -top-5 text-2xl opacity-50">
-                <Icon
-                  icon="gg:close"
-                  data-blobity
-                  onClick={() => {
-                    setFormDisplay(false);
-                    reset();
-                  }}
-                />
-              </div>
-              <div className="flex items-center h-full gap-2 w-full">
                 <form
                   ref={formRef}
                   onSubmit={handleSubmit(onSubmit)}
-                  className={`back w-full flex flex-col gap-3 grow-[2] basis-0`}
+                  noValidate
+                  className="mt-10 flex max-w-2xl flex-col gap-5 border-t border-white/10 pt-10"
                 >
-                  <div className="flex gap-1 flex-col">
-                    <label
-                      htmlFor="userName"
-                      className="opacity-70 text-sm lg:text-base "
-                    >
-                      Name
-                    </label>
-                    <input
-                      type="text"
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field
                       id="userName"
-                      {...register("userName", {
+                      label="Name"
+                      autoComplete="name"
+                      error={errors.userName?.message}
+                      registration={register("userName", {
                         required: "I need to know your name",
                         pattern: {
                           value: /^[a-zA-Z][a-zA-Z0-9]{2,}/,
                           message: "Please enter a valid name.",
                         },
                       })}
-                      className="bg-transparent rounded-md border border-[#737373c4] focus:border-[#9f9d9dc4] outline-none py-1 pl-2"
                     />
-                    {errors?.userName && (
-                      <span className="text-red-400 text-xs">
-                        {errors?.userName?.message as string}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex gap-1 flex-col">
-                    <label
-                      htmlFor="userEmail"
-                      className="opacity-70 text-sm lg:text-base "
-                    >
-                      Email
-                    </label>
-                    <input
+                    <Field
                       id="userEmail"
+                      label="Email"
                       type="email"
-                      {...register("userEmail", {
+                      autoComplete="email"
+                      error={errors.userEmail?.message}
+                      registration={register("userEmail", {
                         required: "Enter a correct email address",
                         pattern: {
                           value: /\S+@\S+\.\S+/,
                           message: "Please provide a valid email address",
                         },
                       })}
-                      className="bg-transparent rounded-md border border-[#737373c4] focus:border-[#9f9d9dc4] outline-none py-1 pl-2"
                     />
-                    {errors?.userEmail && (
-                      <span className="text-red-400 text-xs">
-                        {errors?.userEmail?.message as string}
-                      </span>
-                    )}
                   </div>
-                  <div className="flex gap-1 flex-col">
-                    <label
-                      htmlFor="userMessage"
-                      className="opacity-70 text-sm lg:text-base"
-                    >
-                      Message
-                    </label>
-                    <textarea
-                      id="userMessage"
-                      {...register("userMessage", {
-                        required: "I'll appreciate what you have to say.",
-                      })}
-                      rows={4}
-                      cols={50}
-                      className="bg-transparent rounded-md border border-[#737373c4] focus:border-[#9f9d9dc4] outline-none py-1 pl-2"
-                    />
-                    {errors?.userMessage && (
-                      <span className="text-red-400 text-xs">
-                        {errors?.userMessage?.message as string}
-                      </span>
-                    )}
-                  </div>
+                  <Field
+                    id="userMessage"
+                    label="Message"
+                    rows={5}
+                    error={errors.userMessage?.message}
+                    registration={register("userMessage", {
+                      required: "I'll appreciate what you have to say.",
+                    })}
+                  />
                   <button
-                    className={`rounded-md bg-gradient-to-r from-[#d9d9d91f] to-[#7373731f] py-3 px-5 ${syne.className} font-bold uppercase mt-4`}
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Send
+                    {sending ? "Sending…" : "Send message"}
+                    <Icon icon="lucide:send" aria-hidden="true" />
                   </button>
                 </form>
-              </div>
-            </motion.div>
+              </motion.div>
+            )}
           </AnimatePresence>
-        )}
+        </div>
       </section>
       <ToastContainer />
     </>

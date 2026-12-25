@@ -1,95 +1,64 @@
-import { useView } from "@/contexts/ViewContext";
-import React, { SetStateAction } from "react";
-import Link from "next/link";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import { motion } from "framer-motion";
+"use client";
 
-export default function MobileMenu({
-  onMenuOpen,
-}: {
-  onMenuOpen: React.Dispatch<SetStateAction<boolean>>;
-}) {
+import { motion, useReducedMotion } from "framer-motion";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import Image from "next/image";
+import Link from "next/link";
+import { NAV_ITEMS, SOCIAL_LINKS } from "@/app/data/site";
+import { useView } from "@/contexts/ViewContext";
+
+export default function MobileMenu({ onClose }: { onClose: () => void }) {
   const { sectionInView } = useView();
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="grid  z-10 items-center grid-cols-2 sm:hidden px-6 py-5 fixed top-12 rounded-2xl bg-gradient-to-r from-[#d9d9d91f]  max-w-[90%] w-full to-[#7373731f] mt-12 sm:mt-16 std-backdrop-blur"
+      id="mobile-menu"
+      initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="mt-3 rounded-2xl border border-white/10 bg-surface/95 p-5 shadow-soft backdrop-blur sm:hidden"
     >
-      <ul
-        className="flex flex-col gap-4 lg:gap-12 text-white/25"
-        onClick={() => onMenuOpen(false)}
-      >
-        <Link
-          href="#home"
-          className={`${sectionInView === "home" && "text-white"} w-fit`}
-        >
-          Home
-        </Link>
-        <Link
-          href="#work"
-          className={`${sectionInView === "work" && "text-white"} w-fit`}
-        >
-          Work
-        </Link>
-        <Link
-          href="#about"
-          className={`${sectionInView === "about" && "text-white"} w-fit`}
-        >
-          About
-        </Link>
-        <Link
-          href="#contact"
-          className={`${sectionInView === "contact" && "text-white"}  w-fit`}
-        >
-          Contact
-        </Link>
-      </ul>
+      <nav aria-label="Primary">
+        <ul className="flex flex-col">
+          {NAV_ITEMS.map((item) => {
+            const active = sectionInView === item.section;
+            return (
+              <li key={item.section}>
+                <Link
+                  href={item.href}
+                  onClick={onClose}
+                  aria-current={active ? "true" : undefined}
+                  className={`block rounded-xl px-3 py-3 text-lg transition hover:bg-white/5 ${
+                    active ? "font-semibold text-white" : "text-white/80"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-      <div className="flex flex-col gap-3 z-20 items-center justify-center">
-        <Link
-          className="p-4 flex-1 flex justify-center w-full rounded-xl h-fit text-4xl visited:bg-[#E3D3BE] bg-gradient-to-r from-[#d9d9d915] to-[#7373731f] std-backdrop-blur"
-          target="_blank"
-          href="https://www.onlinejobs.ph/jobseekers/info/3848380"
-          data-blobity-radius="10"
-        >
-          <img 
-          src="/onlinejobsph.png" 
-          alt="OnlineJobs.ph Logo" 
-          style={{ width: '30px', height: '30px' }} 
-        />
-        </Link>
-        <Link
-          className="p-4 flex-1 flex justify-center w-full rounded-xl h-fit text-4xl visited:bg-[#E3D3BE] bg-gradient-to-r from-[#d9d9d915] to-[#7373731f] std-backdrop-blur"
-          target="_blank"
-          href="http://m.me/aidrain24"
-          data-blobity-radius="10"
-        >
-        <Icon icon="hugeicons:messenger" />
-        
-        </Link>
-
-        <div className="flex gap-3 w-full">
+      <div className="mt-4 flex gap-2 border-t border-white/10 pt-4">
+        {SOCIAL_LINKS.map((link) => (
           <Link
-            className="p-4 flex justify-center w-full rounded-xl h-fit text-2xl bg-gradient-to-r from-[#d9d9d915] to-[#7373731f] std-backdrop-blur"
+            key={link.label}
+            href={link.href}
             target="_blank"
-            href="https://github.com/aidrain24"
-            data-blobity-radius="10"
+            rel="noopener noreferrer"
+            aria-label={link.label}
+            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-white/5 text-2xl text-white/90 transition hover:bg-white/10"
           >
-            <Icon icon="hugeicons:github" />
+            {link.image ? (
+              <Image src={link.image} alt="" width={28} height={28} />
+            ) : (
+              <Icon icon={link.icon ?? ""} />
+            )}
           </Link>
-          <Link
-            className="p-4 flex justify-center w-full rounded-xl h-fit text-2xl bg-gradient-to-r from-[#d9d9d915] to-[#7373731f] std-backdrop-blur"
-            target="_blank"
-            href="http://facebook.com/aidrain24"
-            data-blobity-radius="10"
-          >
-            <Icon icon="entypo-social:facebook" />
-          </Link>
-          
-        </div>
+        ))}
       </div>
     </motion.div>
   );
