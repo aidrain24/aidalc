@@ -28,7 +28,7 @@ const TOAST_OPTIONS = {
 } as const;
 
 const inputClassName =
-  "w-full rounded-xl border border-white/15 bg-ink/60 px-4 py-3 text-white placeholder:text-white/40 transition focus:border-accent focus:outline-none";
+  "min-h-12 w-full rounded-xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/40 transition focus:border-accent focus:outline-none";
 
 function Field({
   id,
@@ -115,18 +115,18 @@ export default function Contact() {
       <section
         ref={ref}
         id="contact"
-        className="border-t border-white/5 py-20 md:py-28"
+        className="border-t border-white/5 py-16 sm:py-20 md:py-28"
       >
-        <div className="rounded-[2rem] border border-white/10 bg-surface px-6 py-10 shadow-soft sm:px-10 md:px-14 md:py-14">
+        <div className="rounded-[1.75rem] border border-white/10 bg-surface px-5 py-8 shadow-soft sm:rounded-[2rem] sm:px-10 sm:py-10 md:px-14 md:py-14">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-accent">
             Contact
           </p>
           <h2
-            className={`${syne.className} max-w-2xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl`}
+            className={`${syne.className} max-w-2xl break-words text-[1.9rem] font-bold leading-tight sm:text-4xl md:text-5xl`}
           >
             Got a project in mind?
           </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
             I&apos;m based in Taiwan and open to remote Zoho freelance or
             part-time work. Send a message and I&apos;ll get back to you.
           </p>
@@ -136,7 +136,7 @@ export default function Contact() {
             aria-expanded={formOpen}
             aria-controls="contact-form"
             onClick={() => setFormOpen((open) => !open)}
-            className="mt-8 rounded-full bg-white px-7 py-3.5 font-semibold text-ink transition hover:bg-sand"
+            className="mt-8 flex min-h-12 w-full items-center justify-center rounded-full bg-white px-7 py-3.5 font-semibold text-ink transition hover:bg-sand min-[480px]:w-auto min-[480px]:inline-flex"
           >
             {formOpen ? "Close form" : "Contact me"}
           </button>
@@ -155,7 +155,7 @@ export default function Contact() {
                   ref={formRef}
                   onSubmit={handleSubmit(onSubmit)}
                   noValidate
-                  className="mt-10 flex max-w-2xl flex-col gap-5 border-t border-white/10 pt-10"
+                  className="mt-8 flex max-w-2xl flex-col gap-5 border-t border-white/10 pt-8 sm:mt-10 sm:pt-10"
                 >
                   <div className="grid gap-5 sm:grid-cols-2">
                     <Field
@@ -198,7 +198,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-ink transition hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60 min-[480px]:w-fit"
                   >
                     {sending ? "Sending…" : "Send message"}
                     <Icon icon="lucide:send" aria-hidden="true" />

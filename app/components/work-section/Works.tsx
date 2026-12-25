@@ -10,10 +10,10 @@ export default function Works() {
   const ref = useSectionInView("work", { threshold: 0.1 });
 
   return (
-    <section ref={ref} id="work" className="border-t border-white/5 py-20 md:py-28">
+    <section ref={ref} id="work" className="border-t border-white/5 py-16 sm:py-20 md:py-28">
       <Title eyebrow="Credentials">Certificates</Title>
 
-      <div className="flex flex-col gap-6 md:gap-8">
+      <div className="flex flex-col gap-5 sm:gap-6 md:gap-8">
         {CERTIFICATES.map((certificate) => (
           <FolioCard key={certificate.title} {...certificate} />
         ))}

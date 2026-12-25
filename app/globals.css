@@ -9,7 +9,21 @@
 html {
   scroll-behavior: smooth;
   /* Keep anchored sections clear of the fixed header. */
-  scroll-padding-top: 7.5rem;
+  scroll-padding-top: 6.75rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 7.5rem;
+  }
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
 }
 
 body {
@@ -40,6 +54,23 @@ body {
 
 .custom-toast .Toastify__progress-bar {
   background-color: #93c5c8;
+}
+
+/* Keep toast notifications inside small phone screens. */
+.Toastify__toast-container {
+  width: min(92vw, 380px);
+  padding: 0;
+}
+
+.Toastify__toast-container--bottom-left {
+  left: 4vw;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .Toastify__toast-container--bottom-left {
+    left: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

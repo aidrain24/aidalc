@@ -21,11 +21,11 @@ export default function About() {
   const ref = useSectionInView("about", { threshold: 0.2 });
 
   return (
-    <section ref={ref} id="about" className="border-t border-white/5 py-20 md:py-28">
+    <section ref={ref} id="about" className="border-t border-white/5 py-16 sm:py-20 md:py-28">
       <Title eyebrow="About">Current Role and Zoho Background</Title>
 
-      <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-        <div className="flex max-w-prose flex-col gap-6 text-lg leading-relaxed text-white/85 md:text-xl md:leading-relaxed">
+      <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
+        <div className="flex max-w-prose flex-col gap-5 break-words text-base leading-relaxed text-white/85 sm:gap-6 sm:text-lg md:text-xl md:leading-relaxed">
           <AnimatedBody>
             I&apos;m currently an RM / Technician at Orient Semiconductor
             Electronics (OSE) in Taiwan. Previously, I worked as a Junior
@@ -64,7 +64,7 @@ export default function About() {
           {BACKGROUND.map((item) => (
             <div
               key={item.heading}
-              className="rounded-3xl border border-white/10 bg-surface p-6 shadow-card"
+              className="rounded-3xl border border-white/10 bg-surface p-5 shadow-card sm:p-6"
             >
               <h3 className="mb-3 text-lg font-bold">{item.heading}</h3>
               <AnimatedBody className="leading-relaxed text-white/80">

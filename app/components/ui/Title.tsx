@@ -11,14 +11,14 @@ type TitleProps = {
 /** Consistent section heading: small accent eyebrow, then the title. */
 export default function Title({ children, eyebrow }: TitleProps) {
   return (
-    <div className="mb-10 md:mb-14">
+    <div className="mb-8 sm:mb-10 md:mb-14">
       {eyebrow ? (
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-accent">
           {eyebrow}
         </p>
       ) : null}
       <AnimatedTitle
-        className={`${syne.className} text-4xl font-bold leading-tight md:text-5xl`}
+        className={`${syne.className} break-words text-[2rem] font-bold leading-tight sm:text-4xl md:text-5xl`}
       >
         {children}
       </AnimatedTitle>

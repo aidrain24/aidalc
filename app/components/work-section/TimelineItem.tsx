@@ -24,7 +24,7 @@ export default function TimelineItem({
     >
       <span
         aria-hidden="true"
-        className="absolute -left-8 top-2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ink bg-accent sm:-left-12"
+        className="absolute -left-7 top-2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ink bg-accent sm:-left-12"
       />
 
       <div className="flex items-start gap-4 sm:gap-5">
@@ -34,20 +34,20 @@ export default function TimelineItem({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h3 className="text-xl font-bold leading-tight sm:text-2xl">
+            <h3 className="min-w-0 break-words text-lg font-bold leading-tight sm:text-2xl">
               {jobTitle}
             </h3>
-            <p className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-medium text-white/80">
+            <p className="whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[13px] font-medium text-white/80 sm:text-sm">
               {duration}
             </p>
           </div>
 
-          <p className="mt-2 font-medium text-white/90">
+          <p className="mt-2 break-words font-medium text-white/90">
             {company}
             <span className="text-white/60"> · {jobType}</span>
           </p>
 
-          <ul className="mt-4 flex max-w-prose flex-col gap-2.5 leading-relaxed text-white/80">
+          <ul className="mt-4 flex max-w-prose flex-col gap-2.5 break-words leading-relaxed text-white/80">
             {highlights.map((highlight) => (
               <li key={highlight} className="relative pl-5">
                 <span

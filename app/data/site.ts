@@ -32,6 +32,7 @@ export type TimelineEntry = {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "#home", label: "Home", section: "home" },
+  { href: "#services", label: "Services", section: "services" },
   { href: "#work", label: "Certificates", section: "work" },
   { href: "#experience", label: "Experience", section: "experience" },
   { href: "#about", label: "About", section: "about" },
@@ -71,6 +72,102 @@ export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
 
 export const RESUME_URL =
   "https://drive.google.com/file/d/17unARTHuw7C2vbVsC96wRYgVl4SX7xvu/view?usp=sharing";
+
+export type Fact = {
+  label: string;
+  value: string;
+};
+
+/** Derived facts only — location, past Zoho role dates, and availability. */
+export const FACTS: Fact[] = [
+  { label: "Based in", value: "Taiwan (UTC+8)" },
+  { label: "Zoho experience", value: "Jan 2021 – Jun 2025" },
+  { label: "Availability", value: "Remote freelance or part-time" },
+];
+
+export type Service = {
+  title: string;
+  description: string;
+  icon: string;
+  tags: string[];
+};
+
+/**
+ * Services offered for remote freelance / part-time work, grounded in the
+ * Zoho CRM, Creator, and Deluge experience described on this site.
+ */
+export const SERVICES: Service[] = [
+  {
+    title: "Zoho CRM customization",
+    description:
+      "Modules, fields, layouts, and pipelines shaped around how your team actually sells and supports customers.",
+    icon: "lucide:sliders-horizontal",
+    tags: ["Zoho CRM", "Layouts", "Pipelines"],
+  },
+  {
+    title: "Zoho Creator apps",
+    description:
+      "Custom internal apps and forms in Zoho Creator for processes that spreadsheets and email threads no longer handle well.",
+    icon: "lucide:app-window",
+    tags: ["Zoho Creator", "Forms", "Portals"],
+  },
+  {
+    title: "Deluge automation",
+    description:
+      "Workflows, custom functions, and scheduled actions in Deluge that remove repetitive manual steps from your day.",
+    icon: "lucide:workflow",
+    tags: ["Deluge", "Workflows", "Custom functions"],
+  },
+  {
+    title: "Integrations & APIs",
+    description:
+      "Connecting Zoho CRM and other Zoho tools with third-party applications through APIs and webhooks.",
+    icon: "lucide:cable",
+    tags: ["REST APIs", "Webhooks", "Third-party tools"],
+  },
+  {
+    title: "Reporting & data cleanup",
+    description:
+      "Reports and dashboards you can trust, plus tidying duplicate, incomplete, or inconsistent records.",
+    icon: "lucide:bar-chart-3",
+    tags: ["Reports", "Dashboards", "Data quality"],
+  },
+  {
+    title: "Support & troubleshooting",
+    description:
+      "Help tracking down Zoho platform issues, broken automations, and permissions that do not behave as expected.",
+    icon: "lucide:life-buoy",
+    tags: ["Troubleshooting", "Permissions", "Fixes"],
+  },
+];
+
+export type ProcessStep = {
+  title: string;
+  description: string;
+};
+
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    title: "Understand the workflow",
+    description:
+      "We start with how the work flows today — who does what, where it slows down, and what a good result looks like.",
+  },
+  {
+    title: "Build and configure",
+    description:
+      "I set up the modules, apps, or automations in Zoho, keeping the structure simple enough to maintain later.",
+  },
+  {
+    title: "Test with real data",
+    description:
+      "We walk through realistic records and edge cases together, then adjust fields, rules, and permissions as needed.",
+  },
+  {
+    title: "Hand over with notes",
+    description:
+      "You get a short summary of what changed and how it works, so your team can use and extend it with confidence.",
+  },
+];
 
 export const CERTIFICATES: Certificate[] = [
   {
