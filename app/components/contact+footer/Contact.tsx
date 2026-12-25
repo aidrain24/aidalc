@@ -3,6 +3,7 @@
 import emailjs from "@emailjs/browser";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
@@ -129,7 +130,14 @@ export default function Contact() {
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
             Thanks for stopping by. I&apos;m based in Taiwan — if
             you&apos;d like to get in touch, send a message below and
-            I&apos;ll get back to you when I can.
+            I&apos;ll get back to you when I can. Prefer chat apps?{" "}
+            <Link
+              href="/contactme"
+              className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
+            >
+              All my contact links are on one page
+            </Link>
+            .
           </p>
 
           <button

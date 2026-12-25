@@ -64,6 +64,74 @@ export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
   ["GitHub", "Facebook", "Messenger"].includes(link.shortLabel),
 );
 
+export type ContactPlatform =
+  | "messenger"
+  | "line"
+  | "whatsapp"
+  | "telegram"
+  | "gmail"
+  | "tiktok"
+  | "instagram";
+
+export type ContactLink = {
+  platform: ContactPlatform;
+  label: string;
+  sublabel: string;
+  href: string;
+};
+
+/**
+ * Links for the /contactme QR landing page (printed on Aidrain's belongings
+ * so a finder can reach him in one tap). These are Aidrain's real profile
+ * links, provided by him. Sublabels show public handles where they help a
+ * finder confirm they have the right person; the WhatsApp number itself is
+ * not displayed as text.
+ */
+export const CONTACT_LINKS: ContactLink[] = [
+  {
+    platform: "messenger",
+    label: "Messenger",
+    sublabel: "Message me on Messenger",
+    href: "https://m.me/aidrain24",
+  },
+  {
+    platform: "line",
+    label: "LINE",
+    sublabel: "Message me on LINE",
+    href: "https://line.me/ti/p/8YQWUKzdpB",
+  },
+  {
+    platform: "whatsapp",
+    label: "WhatsApp",
+    sublabel: "Message me on WhatsApp",
+    href: "https://wa.me/639957465801",
+  },
+  {
+    platform: "telegram",
+    label: "Telegram",
+    sublabel: "@aid_alc",
+    href: "https://t.me/aid_alc",
+  },
+  {
+    platform: "gmail",
+    label: "Gmail",
+    sublabel: "aidrainalcantara@gmail.com",
+    href: "mailto:aidrainalcantara@gmail.com",
+  },
+  {
+    platform: "tiktok",
+    label: "TikTok",
+    sublabel: "@aidrain24",
+    href: "https://www.tiktok.com/@aidrain24",
+  },
+  {
+    platform: "instagram",
+    label: "Instagram",
+    sublabel: "@aidra.inc",
+    href: "https://www.instagram.com/aidra.inc",
+  },
+];
+
 export type Fact = {
   label: string;
   value: string;

@@ -7,5 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
+    // /contactme is intentionally omitted: it carries Aidrain's exact
+    // dormitory address and is meant for QR-code/direct access only.
   ];
 }
