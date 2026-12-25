@@ -1,0 +1,46 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { useEffect, useState } from "react";
+
+/**
+ * Floating back-to-top button, shown after scrolling. Sits above the
+ * live-chat bubble in the bottom-right corner so the two never overlap.
+ */
+export default function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 640);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          type="button"
+          aria-label="Back to top"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: reduceMotion ? "auto" : "smooth",
+            })
+          }
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-surface/95 text-xl text-white shadow-soft backdrop-blur transition hover:border-accent hover:text-accent sm:right-6"
+          style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+        >
+          <Icon icon="lucide:arrow-up" aria-hidden="true" />
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+}

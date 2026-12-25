@@ -22,22 +22,32 @@ export default function Header() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  // Close the mobile menu if the viewport grows to the desktop nav.
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <header className="fixed left-1/2 top-4 z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-6">
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface/95 px-5 py-3 shadow-soft backdrop-blur sm:px-6">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface/95 px-4 py-2.5 shadow-soft backdrop-blur sm:px-6 sm:py-3">
         <Link
           href="#home"
           aria-label="Aidrain Alcantara — home"
-          className="flex shrink-0 items-center gap-3"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 sm:gap-3"
         >
           <Image src="/aid-logo.svg" width={30} height={33} alt="" priority />
-          <span className="hidden font-semibold tracking-wide md:block">
+          <span className="hidden truncate text-[15px] font-semibold tracking-wide min-[400px]:block sm:text-base">
             Aidrain Alcantara
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden sm:block">
-          <ul className="flex items-center gap-6 text-[15px] text-white/75 lg:gap-9">
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center gap-5 text-[15px] text-white/75 xl:gap-8">
             {NAV_ITEMS.map((item) => {
               const active = sectionInView === item.section;
               return (
@@ -45,7 +55,7 @@ export default function Header() {
                   <Link
                     href={item.href}
                     aria-current={active ? "true" : undefined}
-                    className={`rounded-full px-1 py-2 transition hover:text-white ${
+                    className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-1 py-2 transition hover:text-white ${
                       active
                         ? "font-semibold text-white underline decoration-accent decoration-2 underline-offset-8"
                         : ""
@@ -59,7 +69,7 @@ export default function Header() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-1 xl:flex">
           {SOCIAL_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -84,7 +94,7 @@ export default function Header() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-2xl text-white/90 transition hover:bg-white/5 sm:hidden"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl text-white/90 transition hover:bg-white/5 lg:hidden"
         >
           <Icon icon={menuOpen ? "gg:close" : "lucide:menu"} />
         </button>

@@ -32,6 +32,7 @@ export type TimelineEntry = {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "#home", label: "Home", section: "home" },
+  { href: "#skills", label: "Skills", section: "skills" },
   { href: "#work", label: "Certificates", section: "work" },
   { href: "#experience", label: "Experience", section: "experience" },
   { href: "#about", label: "About", section: "about" },
@@ -57,20 +58,107 @@ export const SOCIAL_LINKS: SocialLink[] = [
     shortLabel: "GitHub",
     icon: "hugeicons:github",
   },
-  {
-    href: "https://www.onlinejobs.ph/jobseekers/info/3848380",
-    label: "Aidrain Alcantara on OnlineJobs.ph",
-    shortLabel: "OnlineJobs.ph",
-    image: "/onlinejobsph.png",
-  },
 ];
 
 export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
-  ["GitHub", "OnlineJobs.ph", "Messenger"].includes(link.shortLabel),
+  ["GitHub", "Facebook", "Messenger"].includes(link.shortLabel),
 );
 
-export const RESUME_URL =
-  "https://drive.google.com/file/d/17unARTHuw7C2vbVsC96wRYgVl4SX7xvu/view?usp=sharing";
+export type Fact = {
+  label: string;
+  value: string;
+};
+
+/** Derived facts only — location, current role, and past Zoho role dates. */
+export const FACTS: Fact[] = [
+  { label: "Based in", value: "Taiwan (UTC+8)" },
+  { label: "Currently", value: "RM / Technician at OSE" },
+  { label: "Zoho background", value: "Jan 2021 – Jun 2025" },
+];
+
+export type Skill = {
+  title: string;
+  description: string;
+  icon: string;
+  tags: string[];
+};
+
+/**
+ * Tools and areas from my previous Zoho role and web background,
+ * presented as experience — this is a personal portfolio, not a service offering.
+ */
+export const SKILLS: Skill[] = [
+  {
+    title: "Zoho CRM",
+    description:
+      "Customizing modules, fields, layouts, and pipelines so records and processes stayed organized and easy to follow.",
+    icon: "lucide:sliders-horizontal",
+    tags: ["Zoho CRM", "Layouts", "Pipelines"],
+  },
+  {
+    title: "Zoho Creator apps",
+    description:
+      "Building custom internal apps and forms in Zoho Creator to streamline everyday business operations.",
+    icon: "lucide:app-window",
+    tags: ["Zoho Creator", "Forms", "Custom apps"],
+  },
+  {
+    title: "Deluge automation",
+    description:
+      "Writing workflows, custom functions, and scheduled actions in Deluge to automate repetitive steps.",
+    icon: "lucide:workflow",
+    tags: ["Deluge", "Workflows", "Custom functions"],
+  },
+  {
+    title: "Integrations & APIs",
+    description:
+      "Connecting Zoho CRM and other Zoho tools with third-party applications through APIs and webhooks.",
+    icon: "lucide:cable",
+    tags: ["REST APIs", "Webhooks", "Third-party tools"],
+  },
+  {
+    title: "Reporting & data",
+    description:
+      "Creating and optimizing reports and dashboards, and keeping records complete, consistent, and trustworthy.",
+    icon: "lucide:bar-chart-3",
+    tags: ["Reports", "Dashboards", "Data quality"],
+  },
+  {
+    title: "Web development",
+    description:
+      "Building for the web with JavaScript, TypeScript, React, and Next.js — including this site.",
+    icon: "lucide:code",
+    tags: ["JavaScript", "TypeScript", "React", "Next.js"],
+  },
+];
+
+export type ProcessStep = {
+  title: string;
+  description: string;
+};
+
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    title: "Understand first",
+    description:
+      "I like to understand how the work actually flows — who does what, and where things slow down — before building anything.",
+  },
+  {
+    title: "Build it simply",
+    description:
+      "I set up modules, apps, or automations keeping the structure simple enough to maintain and explain later.",
+  },
+  {
+    title: "Test with real data",
+    description:
+      "I walk through realistic records and edge cases, then adjust fields, rules, and permissions as needed.",
+  },
+  {
+    title: "Write it down",
+    description:
+      "I keep short notes on what changed and how it works, so future me — or anyone else — can pick it up with confidence.",
+  },
+];
 
 export const CERTIFICATES: Certificate[] = [
   {
@@ -90,7 +178,7 @@ export const CERTIFICATES: Certificate[] = [
   {
     title: "Zoho CRM Partner",
     about:
-      "The Zoho CRM Partner Training Program Certificate of Accreditation is an official credential awarded to individuals or organizations that complete Zoho's partner training program. This program equips participants with in-depth knowledge and skills to implement, customize, and manage Zoho CRM solutions for clients. It demonstrates expertise in Zoho CRM functionalities and affirms the participant's capability to provide professional CRM services as an accredited Zoho partner.",
+      "The Zoho CRM Partner Training Program Certificate of Accreditation is awarded for completing Zoho's partner training program, covering how to implement, customize, and manage Zoho CRM solutions.",
     stack: ["Training", "Zoho CRM"],
     img: "/img3.png",
   },
@@ -128,7 +216,7 @@ export const TIMELINE: TimelineEntry[] = [
     highlights: [
       "Assisted in designing and developing custom applications using Zoho Creator to streamline business operations.",
       "Integrated Zoho CRM and other Zoho tools with third-party applications to enhance workflow efficiency.",
-      "Created and optimized workflows, automations, and reports to meet client requirements.",
+      "Created and optimized workflows, automations, and reports to support day-to-day business needs.",
       "Provided technical support and troubleshooting for Zoho platform issues to ensure seamless functionality.",
       "Collaborated with cross-functional teams to deliver tailored solutions and improve user experience.",
     ],
@@ -166,7 +254,7 @@ export const TIMELINE: TimelineEntry[] = [
     duration: "Jun 2011 – Dec 2011",
     highlights: [
       "Prepared surfaces by cleaning, sanding, and priming, then applied paint to interior and exterior walls, ceilings, and other surfaces.",
-      "Mixed and matched colors to meet client preferences and project requirements.",
+      "Mixed and matched colors to match the requested finish for each job.",
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
@@ -6,18 +6,56 @@ import "./globals.css";
 import Header from "./components/header-section/Header";
 import { ViewProvider } from "@/contexts/ViewContext";
 import { kumbhSans } from "./fonts";
+import { SOCIAL_LINKS } from "./data/site";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#171218",
+};
+
+const PERSON_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Aidrain Alcantara",
+  url: "https://www.aidra.in",
+  image: "https://www.aidra.in/transparent-ade-min.png",
+  jobTitle: "RM / Technician",
+  worksFor: {
+    "@type": "Organization",
+    name: "Orient Semiconductor Electronics (OSE)",
+  },
+  description:
+    "Personal portfolio of Aidrain Alcantara, RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, previously a Junior Zoho Developer (Jan 2021 - Jun 2025) building Zoho CRM and Creator solutions with Deluge automations and integrations.",
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "TW",
+  },
+  knowsAbout: [
+    "Zoho CRM",
+    "Zoho Creator",
+    "Deluge",
+    "CRM automation",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
+  ],
+  sameAs: SOCIAL_LINKS.map((link) => link.href),
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.aidra.in"),
   title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
   description:
-    "Aidrain Alcantara is an RM / Technician at Orient Semiconductor Electronics (OSE) in Taiwan, with previous experience as a Junior Zoho Developer building Zoho CRM and Creator solutions with Deluge automations and integrations. Open to remote Zoho freelance or part-time work.",
+    "The personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer. A record of my work, background, certificates, and the tools I have used along the way.",
   keywords: [
     "Zoho CRM",
     "Zoho Creator",
     "Deluge",
-    "former Zoho developer",
-    "Zoho freelance",
+    "Aidrain Alcantara",
+    "personal portfolio",
     "RM technician",
     "OSE Taiwan",
     "CRM automation",
@@ -25,12 +63,12 @@ export const metadata: Metadata = {
     "TypeScript",
     "React",
     "Next.js",
-    "developer portfolio",
+    "portfolio",
   ],
   openGraph: {
     title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
+      "Personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge.",
     url: "https://www.aidra.in",
     siteName: "aidra.in",
     images: [
@@ -46,7 +84,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Aidrain Alcantara — RM / Technician at OSE, Taiwan",
     description:
-      "RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge. Open to remote Zoho freelance or part-time work.",
+      "Personal portfolio of Aidrain Alcantara — RM / Technician at OSE in Taiwan, previously a Junior Zoho Developer working with Zoho CRM, Creator, and Deluge.",
     images: ["/transparent-ade-min.png"],
   },
   robots: {
@@ -69,6 +107,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${kumbhSans.className} overflow-x-hidden`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(PERSON_JSON_LD),
+          }}
+        />
         <a
           href="#home"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"

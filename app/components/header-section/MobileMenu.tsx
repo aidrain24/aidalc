@@ -18,7 +18,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="mt-3 rounded-2xl border border-white/10 bg-surface/95 p-5 shadow-soft backdrop-blur sm:hidden"
+      className="mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-surface/95 p-4 shadow-soft backdrop-blur sm:p-5 lg:hidden"
     >
       <nav aria-label="Primary">
         <ul className="flex flex-col">
@@ -30,11 +30,17 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
                   href={item.href}
                   onClick={onClose}
                   aria-current={active ? "true" : undefined}
-                  className={`block rounded-xl px-3 py-3 text-lg transition hover:bg-white/5 ${
+                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 py-3 text-lg transition hover:bg-white/5 ${
                     active ? "font-semibold text-white" : "text-white/80"
                   }`}
                 >
                   {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full bg-accent"
+                    />
+                  )}
                 </Link>
               </li>
             );
