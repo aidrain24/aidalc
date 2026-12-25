@@ -8,18 +8,15 @@ import { syne } from "@/app/fonts";
  * QR landing page: printed on Aidrain's belongings so anyone who finds
  * something of his can reach him in one tap. Deliberately minimal —
  * no site navigation, just who he is and the contact buttons.
- *
- * The platform links are temporary placeholders (see CONTACT_LINKS in
- * app/data/site.ts), so the page is noindex for now. Flip `index` to true
- * and add /contactme to the sitemap once the real links are in.
+ * Real contact links live in CONTACT_LINKS (app/data/site.ts).
  */
 export const metadata: Metadata = {
   title: "Contact Aidrain Alcantara",
   description:
     "Found something belonging to Aidrain Alcantara? Thank you — reach him here on Messenger, LINE, WhatsApp, Telegram, Gmail, TikTok, or Instagram.",
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
   openGraph: {
     title: "Contact Aidrain Alcantara",
@@ -161,9 +158,14 @@ export default function ContactMePage() {
             <li key={link.platform}>
               <Link
                 href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${link.sublabel} (opens in a new tab)`}
+                {...(link.href.startsWith("mailto:")
+                  ? {}
+                  : { target: "_blank", rel: "noopener noreferrer" })}
+                aria-label={
+                  link.href.startsWith("mailto:")
+                    ? `${link.label}: ${link.sublabel}`
+                    : `${link.label}: ${link.sublabel} (opens in a new tab)`
+                }
                 className="group flex min-h-16 items-center gap-4 rounded-2xl border border-white/10 bg-surface px-5 py-3 shadow-card transition hover:border-accent/50 hover:bg-raised active:bg-raised motion-reduce:transition-none"
               >
                 <span

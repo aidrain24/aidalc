@@ -82,14 +82,10 @@ export type ContactLink = {
 
 /**
  * Links for the /contactme QR landing page (printed on Aidrain's belongings
- * so a finder can reach him in one tap).
- *
- * TEMPORARY PLACEHOLDERS: except Messenger (Aidrain's real link, shared with
- * SOCIAL_LINKS above), every href below is just the platform's official
- * homepage. Replace each one with Aidrain's real profile/handle link when he
- * provides them — do not invent handles, phone numbers, or email addresses.
- * When the real links land, also flip `robots.index` to true in
- * app/contactme/page.tsx and add /contactme to app/sitemap.ts.
+ * so a finder can reach him in one tap). These are Aidrain's real profile
+ * links, provided by him. Sublabels show public handles where they help a
+ * finder confirm they have the right person; the WhatsApp number itself is
+ * not displayed as text.
  */
 export const CONTACT_LINKS: ContactLink[] = [
   {
@@ -102,37 +98,37 @@ export const CONTACT_LINKS: ContactLink[] = [
     platform: "line",
     label: "LINE",
     sublabel: "Message me on LINE",
-    href: "https://line.me", // TODO: replace with Aidrain's real LINE link
+    href: "https://line.me/ti/p/8YQWUKzdpB",
   },
   {
     platform: "whatsapp",
     label: "WhatsApp",
     sublabel: "Message me on WhatsApp",
-    href: "https://www.whatsapp.com", // TODO: replace with Aidrain's real WhatsApp link
+    href: "https://wa.me/639957465801",
   },
   {
     platform: "telegram",
     label: "Telegram",
-    sublabel: "Message me on Telegram",
-    href: "https://telegram.org", // TODO: replace with Aidrain's real Telegram link
+    sublabel: "@aid_alc",
+    href: "https://t.me/aid_alc",
   },
   {
     platform: "gmail",
     label: "Gmail",
-    sublabel: "Email me",
-    href: "https://mail.google.com", // TODO: replace with a mailto: to Aidrain's real email
+    sublabel: "aidrainalcantara@gmail.com",
+    href: "mailto:aidrainalcantara@gmail.com",
   },
   {
     platform: "tiktok",
     label: "TikTok",
-    sublabel: "Find me on TikTok",
-    href: "https://www.tiktok.com", // TODO: replace with Aidrain's real TikTok profile
+    sublabel: "@aidrain24",
+    href: "https://www.tiktok.com/@aidrain24",
   },
   {
     platform: "instagram",
     label: "Instagram",
-    sublabel: "Find me on Instagram",
-    href: "https://www.instagram.com", // TODO: replace with Aidrain's real Instagram profile
+    sublabel: "@aidra.inc",
+    href: "https://www.instagram.com/aidra.inc",
   },
 ];
 
