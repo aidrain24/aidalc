@@ -43,12 +43,18 @@ export default function Header() {
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface/95 px-4 py-2.5 shadow-soft backdrop-blur sm:px-6 sm:py-3">
         <Link
           href="#home"
-          aria-label="Aidrain Alcantara — home"
+          aria-label="Aidrain Alcantara 坎塔拉 — home"
           className="flex min-h-11 min-w-0 items-center gap-2.5 sm:gap-3"
         >
           <Image src="/aid-logo.svg" width={30} height={33} alt="" priority />
           <span className="hidden truncate text-[15px] font-semibold tracking-wide min-[400px]:block sm:text-base">
             Aidrain Alcantara
+            <span
+              lang="zh-Hant"
+              className="ml-2 hidden font-medium text-sand min-[560px]:inline"
+            >
+              坎塔拉
+            </span>
           </span>
         </Link>
 

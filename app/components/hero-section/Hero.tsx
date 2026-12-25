@@ -50,7 +50,7 @@ export default function Hero() {
           className={`${syne.className} text-[clamp(2.3rem,11vw,3.75rem)] font-bold leading-[1.08]`}
         >
           <span className="sr-only">
-            Aidrain Alcantara — RM / Technician at OSE, Taiwan
+            Aidrain Alcantara 坎塔拉 — RM / Technician at OSE, Taiwan
           </span>
           <span aria-hidden="true" className="hero-name">
             {NAME_LETTERS.map((word, wordIndex) => (
@@ -68,7 +68,10 @@ export default function Hero() {
                 </span>
                 {wordIndex < NAME_LETTERS.length - 1 ? " " : null}
               </span>
-            ))}
+            ))}{" "}
+            <span lang="zh-Hant" className="hero-name-chinese">
+              坎塔拉
+            </span>
             <span className="hero-name-line" />
           </span>
           <span

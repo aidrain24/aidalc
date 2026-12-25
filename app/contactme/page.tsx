@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CONTACT_LINKS, type ContactPlatform } from "@/app/data/site";
 import { syne } from "@/app/fonts";
+import ContactDownloads from "./ContactDownloads";
 
 /**
  * QR landing page: printed on Aidrain's belongings so anyone who finds
@@ -208,6 +209,8 @@ export default function ContactMePage() {
           ))}
         </ul>
       </nav>
+
+      <ContactDownloads dormitoryAddress={DORMITORY_ADDRESS} />
 
       <section aria-labelledby="dormitory-heading" className="mt-9">
         <Link
