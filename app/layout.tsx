@@ -4,6 +4,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import Header from "./components/header-section/Header";
 import CrispChat from "./components/ui/CrispChat";
+import GoogleAnalytics from "./components/ui/GoogleAnalytics";
+import VisitNotifier from "./components/ui/VisitNotifier";
 import { ViewProvider } from "@/contexts/ViewContext";
 import { kumbhSans } from "./fonts";
 import { SOCIAL_LINKS } from "./data/site";
@@ -127,6 +129,8 @@ export default function RootLayout({
         </div>
         <Analytics />
         <SpeedInsights />
+        <GoogleAnalytics />
+        <VisitNotifier />
         <CrispChat />
       </body>
     </html>

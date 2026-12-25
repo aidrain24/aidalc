@@ -79,3 +79,58 @@ npm run typecheck  # TypeScript, no emit
 - `app/hooks/` — shared hooks (active-section tracking)
 - `contexts/` — active-section context for the header navigation
 - `public/` — images and icons used by the site
+
+## Analytics (GA4) + Telegram visitor alerts + monthly report
+
+Everything is env-gated: with no variables set, the site behaves exactly
+as before. Secrets live only in Vercel environment variables — never in
+code, never in chat. If a bot token was ever pasted anywhere public,
+revoke it with @BotFather (`/revoke`) and issue a new one.
+
+### Environment variables (Vercel → Settings → Environment Variables)
+
+| Variable | Secret? | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No (public `G-...` ID) | Loads GA4 gtag on every page |
+| `TELEGRAM_BOT_TOKEN` | **Yes** | Bot that sends visitor alerts + monthly report |
+| `TELEGRAM_CHAT_ID` | No | Chat that receives the messages |
+| `GA4_PROPERTY_ID` | No | Numeric GA4 property ID for the monthly report (defaults to the aidra.in property in code) |
+| `GA4_SERVICE_ACCOUNT_JSON` | **Yes** | Google service-account key JSON used to read GA4 data |
+| `CRON_SECRET` | **Yes** | Protects `/api/monthly-report`; Vercel Cron sends it as a Bearer token |
+
+### Setup steps
+
+1. **GA4 measurement ID** — In [Google Analytics](https://analytics.google.com),
+   open the aidra.in property → **Admin → Data Streams → Web** and copy the
+   **Measurement ID** (`G-XXXXXXXXXX`). This is different from the numeric
+   Property ID. Set it as `NEXT_PUBLIC_GA_MEASUREMENT_ID` in Vercel and
+   redeploy. Page views are tracked on route changes, including
+   `/contactme` and `/myresume`.
+2. **Telegram bot** — Message [@BotFather](https://t.me/BotFather), create a
+   bot with `/newbot`, and put its token directly into Vercel as
+   `TELEGRAM_BOT_TOKEN`. Do not paste the token in chat or code.
+3. **Telegram chat ID** — Send your bot any message, then open
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser (with your
+   token) and read `result[0].message.chat.id`. Set it as
+   `TELEGRAM_CHAT_ID` in Vercel.
+4. **Monthly report data access** — In Google Cloud Console, create a
+   service account, enable the **Google Analytics Data API**, and download
+   a JSON key. In GA4 → **Admin → Property Access Management**, add the
+   service account email as **Viewer**. Paste the whole JSON key as the
+   `GA4_SERVICE_ACCOUNT_JSON` value in Vercel.
+5. **Cron secret** — Set `CRON_SECRET` in Vercel to any long random string.
+   `vercel.json` schedules `/api/monthly-report` on the 1st of each month
+   at 01:00 UTC (09:00 Taipei). Vercel automatically sends the secret.
+6. Redeploy after setting variables, then test: visit the site in a
+   private window (Telegram alert should arrive), and check GA4 Realtime.
+
+### How alerts work / privacy
+
+- One Telegram alert per visitor session (30-minute client flag), with
+  page, approximate country/city from Vercel geo headers, device class,
+  referrer hostname, language, and Taipei time. No exact IP is shown,
+  stored, or logged; server dedupe keeps only a hashed IP in memory
+  (best-effort across serverless instances). Bots/crawlers are filtered.
+- The monthly report compares the previous month with the one before:
+  visitors, sessions, page views, top pages, top countries, devices.
+- No visitor data is stored in this repo or any database by this code.
