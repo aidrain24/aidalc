@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 
 /**
  * Floating back-to-top button, shown after scrolling. Sits above the
- * live-chat bubble in the bottom-right corner so the two never overlap.
+ * Crisp chat bubble in the bottom-right corner (bottom-24 clears its
+ * height plus margin) so the two never overlap.
  */
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
