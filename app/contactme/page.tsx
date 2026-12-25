@@ -14,9 +14,11 @@ export const metadata: Metadata = {
   title: "Contact Aidrain Alcantara",
   description:
     "Found something belonging to Aidrain Alcantara? Thank you — reach him here on Messenger, LINE, WhatsApp, Telegram, Gmail, TikTok, or Instagram.",
+  // Not promoted to search engines: this page carries Aidrain's exact
+  // dormitory address, meant for QR-code finders and direct links only.
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
   openGraph: {
     title: "Contact Aidrain Alcantara",
@@ -113,6 +115,8 @@ function PlatformIcon({ platform }: { platform: ContactPlatform }) {
   }
 }
 
+const DORMITORY_ADDRESS = "高雄市仁武區綠園新村38-1號";
+
 export default function ContactMePage() {
   return (
     <main
@@ -136,8 +140,11 @@ export default function ContactMePage() {
         >
           Aidrain Alcantara
         </h1>
+        <p lang="zh-Hant" className="mt-1 text-xl font-medium text-white/85">
+          坎塔拉
+        </p>
         <p className="mt-1.5 text-[15px] font-medium uppercase tracking-[0.18em] text-accent">
-          Taiwan · 台灣
+          Taiwan · <span lang="zh-Hant">台灣</span>
         </p>
 
         <p className="mt-6 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
@@ -201,6 +208,32 @@ export default function ContactMePage() {
           ))}
         </ul>
       </nav>
+
+      <section aria-labelledby="dormitory-heading" className="mt-9">
+        <Link
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(DORMITORY_ADDRESS)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Dormitory address ${DORMITORY_ADDRESS} — open in Google Maps (opens in a new tab)`}
+          className="group block rounded-2xl border border-white/10 bg-surface px-5 py-5 text-center shadow-card transition hover:border-accent/50 hover:bg-raised active:bg-raised motion-reduce:transition-none"
+        >
+          <h2
+            id="dormitory-heading"
+            className="text-sm font-semibold uppercase tracking-[0.18em] text-accent"
+          >
+            Dormitory · <span lang="zh-Hant">宿舍地址</span>
+          </h2>
+          <p
+            lang="zh-Hant"
+            className="mt-2 break-words text-xl font-semibold leading-relaxed text-white"
+          >
+            {DORMITORY_ADDRESS}
+          </p>
+          <p className="mt-2 text-sm text-white/60">
+            Tap to open in Maps · <span lang="zh-Hant">點按開啟地圖</span>
+          </p>
+        </Link>
+      </section>
 
       <p className="mt-9 text-center text-sm text-white/55">
         <Link
