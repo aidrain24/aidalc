@@ -29,7 +29,7 @@ const TOAST_OPTIONS = {
 } as const;
 
 const inputClassName =
-  "min-h-12 w-full rounded-2xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/45 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
+  "min-h-12 w-full rounded-2xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/55 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
 
 function Field({
   id,

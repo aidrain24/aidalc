@@ -106,7 +106,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${kumbhSans.className} overflow-x-hidden`}>
+      <body className={`${kumbhSans.className} overflow-x-clip`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

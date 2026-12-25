@@ -17,11 +17,18 @@ export default function Header() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    // Lock page scroll while the menu is open (scrollbar-gutter in
+    // globals.css prevents a layout shift on Windows).
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   // Close the mobile menu if the viewport grows to the desktop nav.
@@ -40,8 +47,8 @@ export default function Header() {
   if (pathname === "/contactme" || pathname === "/myresume") return null;
 
   return (
-    <header className="fixed left-1/2 top-4 z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-6">
-      <div className="gradient-ring flex items-center justify-between gap-3 rounded-full bg-ink/70 py-2 pl-5 pr-2.5 shadow-soft backdrop-blur-xl sm:pl-6 sm:pr-3">
+    <header className="fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-[max(1.5rem,env(safe-area-inset-top))]">
+      <div className="gradient-ring flex items-center justify-between gap-3 rounded-full bg-ink/80 py-2 pl-5 pr-2.5 shadow-soft backdrop-blur-lg sm:pl-6 sm:pr-3">
         <Link
           href="#home"
           aria-label="Aidrain Alcantara 坎塔拉 — home"

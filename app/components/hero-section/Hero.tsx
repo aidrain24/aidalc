@@ -32,7 +32,7 @@ export default function Hero() {
     <section
       ref={ref}
       id="home"
-      className="relative grid items-center gap-14 pb-20 pt-32 sm:gap-16 sm:pb-24 sm:pt-40 lg:min-h-dvh lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:pb-28"
+      className="relative grid items-center gap-14 pb-20 pt-32 sm:gap-16 sm:pb-24 sm:pt-40 lg:min-h-dvh lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:pb-24 lg:pt-36 xl:pt-40"
     >
       {/* Decorative aurora glow behind the copy column. */}
       <div
@@ -62,7 +62,7 @@ export default function Hero() {
           sr-only text; the animated letters are aria-hidden decoration.
         */}
         <h1
-          className={`${syne.className} text-[clamp(2.45rem,11.5vw,4.4rem)] font-bold leading-[1.04] tracking-tight`}
+          className={`${syne.className} text-[clamp(2.45rem,11.5vw,4.4rem)] lg:text-6xl xl:text-[4.4rem] font-bold leading-[1.04] tracking-tight`}
         >
           <span className="sr-only">
             Aidrain Alcantara 坎塔拉 — RM / Technician at OSE, Taiwan
@@ -167,7 +167,7 @@ export default function Hero() {
         />
         <div
           aria-hidden="true"
-          className="orbit-ring pointer-events-none absolute -inset-5 rounded-full border border-dashed border-accent/25 sm:-inset-8"
+          className="orbit-ring pointer-events-none absolute -inset-3 rounded-full border border-dashed border-accent/25 min-[400px]:-inset-5 sm:-inset-8"
         >
           <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-sand" />
         </div>
@@ -197,7 +197,7 @@ export default function Hero() {
         {/* Floating fact chips (decorative duplicates of hero facts). */}
         <div
           aria-hidden="true"
-          className="chip-float glass-panel absolute -left-3 top-8 rounded-2xl px-3.5 py-2.5 sm:-left-8"
+          className="chip-float absolute -left-3 top-8 rounded-2xl border border-white/10 bg-ink/85 px-3.5 py-2.5 shadow-card sm:-left-8"
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
             Currently
@@ -208,7 +208,7 @@ export default function Hero() {
         </div>
         <div
           aria-hidden="true"
-          className="chip-float-late glass-panel absolute -right-2 bottom-10 rounded-2xl px-3.5 py-2.5 sm:-right-6"
+          className="chip-float-late absolute -right-2 bottom-10 rounded-2xl border border-white/10 bg-ink/85 px-3.5 py-2.5 shadow-card sm:-right-6"
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand">
             Background
@@ -223,7 +223,7 @@ export default function Hero() {
         {...fadeUp(0.55)}
         href="#skills"
         aria-label="Scroll to skills"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/50 transition hover:text-accent lg:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/50 transition hover:text-accent lg:flex [@media(max-height:860px)]:lg:hidden"
       >
         Scroll
         <span aria-hidden="true" className="h-10 w-px bg-gradient-to-b from-accent/70 to-transparent" />

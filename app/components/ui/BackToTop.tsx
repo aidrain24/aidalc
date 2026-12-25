@@ -36,8 +36,11 @@ export default function BackToTop() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-ink/80 text-xl text-white shadow-glow backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:right-6"
-          style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+          className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-ink/80 text-xl text-white shadow-glow backdrop-blur-lg transition hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:right-6"
+          style={{
+            marginBottom: "env(safe-area-inset-bottom)",
+            marginRight: "env(safe-area-inset-right)",
+          }}
         >
           <Icon icon="lucide:arrow-up" aria-hidden="true" />
         </motion.button>

@@ -12,7 +12,15 @@ const config: Config = {
         sand: "#e3d3be",
       },
       fontFamily: {
-        kumbhSans: ["Kumbh Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        kumbhSans: [
+          "Kumbh Sans",
+          "Segoe UI",
+          "Microsoft JhengHei",
+          "PingFang TC",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       boxShadow: {
         soft: "0 24px 60px -24px rgb(0 0 0 / 0.55)",
