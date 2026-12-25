@@ -116,6 +116,32 @@ body {
   }
 }
 
+/* Chinese name beside the English name: smaller, sand, fades in as the
+   last letters land. Inline-block + nowrap so it wraps as one unit on
+   narrow phones instead of breaking mid-name. */
+.hero-name-chinese {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.18em;
+  font-size: 0.52em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #e3d3be;
+  vertical-align: 0.12em;
+  animation: hero-name-chinese 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.72s both;
+}
+
+@keyframes hero-name-chinese {
+  from {
+    opacity: 0;
+    transform: translateY(0.24em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .hero-name-line {
   position: absolute;
   left: 0;
@@ -159,6 +185,7 @@ body {
 
   /* Name appears in its final state immediately, no stagger or draw-in. */
   .hero-name-letter,
+  .hero-name-chinese,
   .hero-name-line {
     animation: none !important;
   }
