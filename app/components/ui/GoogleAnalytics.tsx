@@ -16,7 +16,10 @@ declare global {
  * (public "G-..." ID) is set; otherwise renders nothing.
  */
 export default function GoogleAnalytics() {
-  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  // Aidrain's GA4 measurement ID for aidra.in (public ID, appears in page
+  // source on every GA site). Env var can override per environment.
+  const measurementId =
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-YTV5YD5BRK";
   const pathname = usePathname();
   const firstRender = useRef(true);
 

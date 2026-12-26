@@ -91,9 +91,9 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
 
 | Variable | Secret? | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No (public `G-...` ID) | Loads GA4 gtag on every page |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No (public `G-...` ID) | Optional override; aidra.in measurement ID is the default in code |
 | `TELEGRAM_BOT_TOKEN` | **Yes** | Bot that sends visitor alerts + monthly report |
-| `TELEGRAM_CHAT_ID` | No | Chat that receives the messages |
+| `TELEGRAM_CHAT_ID` | No | Optional override; Aidrain chat ID is the default in code |
 | `GA4_PROPERTY_ID` | No | Numeric GA4 property ID for the monthly report (defaults to the aidra.in property in code) |
 | `GA4_SERVICE_ACCOUNT_JSON` | **Yes** | Google service-account key JSON used to read GA4 data |
 | `CRON_SECRET` | **Yes** | Protects `/api/monthly-report`; Vercel Cron sends it as a Bearer token |

@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       status: "not_configured",
       needs: [
         ...(!telegramConfigured()
-          ? ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]
+          ? ["TELEGRAM_BOT_TOKEN"]
           : []),
         ...(!parseServiceAccount() ? ["GA4_SERVICE_ACCOUNT_JSON"] : []),
       ],
