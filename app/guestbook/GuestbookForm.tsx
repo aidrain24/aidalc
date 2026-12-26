@@ -16,7 +16,11 @@ const STORAGE_KEY = "aidra-guestbook-pending";
 const inputClassName =
   "min-h-12 w-full rounded-2xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/50 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
 
-export default function GuestbookForm() {
+export default function GuestbookForm({
+  approvedKeys = [],
+}: {
+  approvedKeys?: string[];
+}) {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [emoji, setEmoji] = useState<string>(GUESTBOOK_EMOJIS[0]);
@@ -29,10 +33,23 @@ export default function GuestbookForm() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setPending(JSON.parse(raw) as PendingEntry[]);
+      if (raw) {
+        const saved = JSON.parse(raw) as PendingEntry[];
+        // Approved messages already show on the wall; drop their
+        // pending previews automatically.
+        const approved = new Set(approvedKeys);
+        const next = saved.filter(
+          (entry) => !approved.has(`${entry.name}\u0000${entry.message}`)
+        );
+        setPending(next);
+        if (next.length !== saved.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        }
+      }
     } catch {
       // localStorage unavailable; pending cards are a nicety only.
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function removePending(index: number) {

@@ -120,7 +120,11 @@ export default async function GuestbookPage() {
         </p>
 
         <div className="mt-6">
-          <GuestbookForm />
+          <GuestbookForm
+            approvedKeys={entries
+              .filter((entry) => !entry.host)
+              .map((entry) => `${entry.name}\u0000${entry.message}`)}
+          />
         </div>
 
         <h2 className="mt-10 text-lg font-bold text-white">
