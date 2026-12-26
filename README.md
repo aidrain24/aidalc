@@ -267,3 +267,5 @@ as a visit).
 <!-- dashboard redeploy -->
 
 <!-- redeploy for Neon DATABASE_URL -->
+
+<!-- redeploy for Resend env -->
