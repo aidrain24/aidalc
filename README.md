@@ -123,6 +123,7 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
    at 01:00 UTC (09:00 Taipei). Vercel automatically sends the secret.
 6. Redeploy after setting variables, then test: visit the site in a
    private window (Telegram alert should arrive), and check GA4 Realtime.
+   Telegram alerts test: one alert per visitor session.
 
 ### How alerts work / privacy
 
