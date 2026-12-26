@@ -382,33 +382,172 @@ body {
   isolation: isolate;
 }
 
+/*
+ * Ambient background, layered back-to-front:
+ *   ::before  deep nebula base, breathing very slowly
+ *   .home-bg  drifting aurora glows + horizon light + faint sweep
+ *   ::after   fine grid + sparse star dots, gently fading down-page
+ * Everything is transform/opacity only, long durations, low alpha —
+ * calm and premium, never harsh. Scoped to the homepage only.
+ */
+@keyframes nebula-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  50% { transform: translate3d(-1.5%, 1%, 0) scale(1.06); opacity: 0.92; }
+}
+
 .home-shell::before {
   content: "";
   position: fixed;
-  inset: 0;
-  z-index: -2;
+  inset: -12%;
+  z-index: -3;
   pointer-events: none;
   contain: strict;
   background:
-    radial-gradient(52rem 30rem at 88% -8%, rgb(147 197 200 / 0.16), transparent 62%),
-    radial-gradient(44rem 26rem at -12% 22%, rgb(227 211 190 / 0.1), transparent 60%),
-    radial-gradient(38rem 24rem at 70% 78%, rgb(147 197 200 / 0.08), transparent 65%),
-    linear-gradient(180deg, #120d16 0%, #171218 34%, #130f18 100%);
+    radial-gradient(56rem 32rem at 86% -6%, rgb(147 197 200 / 0.15), transparent 62%),
+    radial-gradient(46rem 28rem at -10% 20%, rgb(227 211 190 / 0.09), transparent 60%),
+    radial-gradient(42rem 26rem at 72% 80%, rgb(147 197 200 / 0.07), transparent 65%),
+    radial-gradient(60rem 40rem at 50% 115%, rgb(120 90 140 / 0.08), transparent 70%),
+    linear-gradient(180deg, #100c15 0%, #16111a 34%, #110d16 100%);
+  animation: nebula-breathe 56s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.home-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.home-bg__glow {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+}
+
+/* Soft aurora ribbons: wide elliptical radial glows, no blur filter
+   (the gradient falloff does the softening, cheap on mobile GPUs). */
+.home-bg__glow--teal {
+  width: 72vw;
+  height: 38vh;
+  top: -14vh;
+  right: -18vw;
+  background: radial-gradient(closest-side, rgb(147 197 200 / 0.16), rgb(147 197 200 / 0.05) 55%, transparent 72%);
+  animation: aurora-glide-a 44s ease-in-out infinite alternate;
+}
+
+.home-bg__glow--sand {
+  width: 60vw;
+  height: 34vh;
+  top: 24vh;
+  left: -22vw;
+  background: radial-gradient(closest-side, rgb(227 211 190 / 0.11), rgb(227 211 190 / 0.04) 55%, transparent 72%);
+  animation: aurora-glide-b 52s ease-in-out infinite alternate;
+}
+
+.home-bg__glow--deep {
+  width: 66vw;
+  height: 40vh;
+  bottom: -18vh;
+  right: -14vw;
+  background: radial-gradient(closest-side, rgb(147 197 200 / 0.1), rgb(147 197 200 / 0.03) 55%, transparent 72%);
+  animation: aurora-glide-a 60s ease-in-out -18s infinite alternate-reverse;
+}
+
+@keyframes aurora-glide-a {
+  from { transform: translate3d(0, 0, 0) rotate(-4deg) scale(1); opacity: 0.85; }
+  to { transform: translate3d(-6vw, 4vh, 0) rotate(3deg) scale(1.12); opacity: 1; }
+}
+
+@keyframes aurora-glide-b {
+  from { transform: translate3d(0, 0, 0) rotate(3deg) scale(1.08); opacity: 0.8; }
+  to { transform: translate3d(5vw, -3vh, 0) rotate(-3deg) scale(1); opacity: 1; }
+}
+
+/* Faint horizon light along the bottom edge, like distant city glow. */
+.home-bg__horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -22vh;
+  height: 42vh;
+  background: radial-gradient(55% 100% at 50% 100%, rgb(147 197 200 / 0.12), rgb(227 211 190 / 0.05) 55%, transparent 75%);
+  animation: horizon-breathe 38s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes horizon-breathe {
+  from { transform: translateY(2vh) scaleX(1); opacity: 0.75; }
+  to { transform: translateY(0) scaleX(1.06); opacity: 1; }
+}
+
+/* One very faint diagonal light sweep crossing the page every ~half
+   minute — a slow sheen, not a flash. Hidden on small screens. */
+.home-bg__sweep {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 34vw;
+  background: linear-gradient(100deg, transparent, rgb(191 227 229 / 0.045) 45%, rgb(227 211 190 / 0.035) 60%, transparent);
+  transform: translateX(-60vw) skewX(-12deg);
+  animation: light-sweep 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes light-sweep {
+  0%, 55% { transform: translateX(-60vw) skewX(-12deg); }
+  85%, 100% { transform: translateX(135vw) skewX(-12deg); }
+}
+
+@keyframes starfield-drift {
+  from { transform: translate3d(0, 0, 0); opacity: 0.8; }
+  to { transform: translate3d(-36px, 18px, 0); opacity: 1; }
 }
 
 .home-shell::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -72px;
   z-index: -1;
   pointer-events: none;
   contain: strict;
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(75% 55% at 50% 0%, black 30%, transparent 100%);
-  mask-image: radial-gradient(75% 55% at 50% 0%, black 30%, transparent 100%);
+    radial-gradient(1px 1px at 24px 36px, rgb(255 255 255 / 0.5), transparent 100%),
+    radial-gradient(1px 1px at 148px 96px, rgb(191 227 229 / 0.45), transparent 100%),
+    radial-gradient(1.5px 1.5px at 232px 52px, rgb(255 255 255 / 0.35), transparent 100%),
+    radial-gradient(1px 1px at 84px 188px, rgb(227 211 190 / 0.4), transparent 100%),
+    radial-gradient(1px 1px at 196px 164px, rgb(255 255 255 / 0.3), transparent 100%),
+    linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size:
+    288px 288px, 288px 288px, 288px 288px, 288px 288px, 288px 288px,
+    72px 72px, 72px 72px;
+  -webkit-mask-image: radial-gradient(85% 62% at 50% 0%, black 25%, transparent 100%);
+  mask-image: radial-gradient(85% 62% at 50% 0%, black 25%, transparent 100%);
+  animation: starfield-drift 64s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Small screens: fewer, dimmer layers; no sweep. Keeps scrolling smooth
+   and text contrast high on phones. */
+@media (max-width: 640px) {
+  .home-bg__sweep,
+  .home-bg__glow--deep {
+    display: none;
+  }
+  .home-bg__glow--teal {
+    width: 110vw;
+    right: -45vw;
+    opacity: 0.8;
+  }
+  .home-bg__glow--sand {
+    width: 100vw;
+    left: -50vw;
+    opacity: 0.75;
+  }
 }
 
 /* Glass panel with hairline border and a soft top highlight. */
@@ -522,6 +661,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-shell::before,
+  .home-shell::after,
+  .home-bg__glow,
+  .home-bg__horizon,
+  .home-bg__sweep,
   .aurora-blob,
   .orbit-ring,
   .orbit-ring-reverse,
@@ -548,7 +692,8 @@ body {
   }
   .gradient-ring::before,
   .home-shell::before,
-  .home-shell::after {
+  .home-shell::after,
+  .home-bg {
     display: none;
   }
 }
