@@ -37,7 +37,8 @@ export default function CrispChat() {
   useEffect(() => {
     if (!websiteId) return;
 
-    const isContactMe = pathname === "/contactme" || pathname === "/myresume";
+    const isContactMe =
+      pathname === "/contactme" || pathname === "/myresume" || pathname === "/dashboard";
     const scriptLoaded = Boolean(document.getElementById(CRISP_SCRIPT_ID));
 
     if (isContactMe) {

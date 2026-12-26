@@ -24,7 +24,8 @@ export default function VisitNotifier() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pathname) return;
+    // Aidrain checking his own dashboard is not a "visitor".
+    if (!pathname || pathname === "/dashboard") return;
     try {
       const last = Number(sessionStorage.getItem(SESSION_KEY) || 0);
       if (Date.now() - last < SESSION_MS) return;
