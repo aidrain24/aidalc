@@ -61,7 +61,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
             className="flex h-12 flex-1 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-2xl text-white/90 transition hover:border-accent/50 hover:text-accent"
           >
             {link.image ? (
-              <Image src={link.image} alt="" width={28} height={28} />
+              <Image src={link.image} alt="" width={28} height={28} className="opacity-80 brightness-0 invert transition group-hover:opacity-100" />
             ) : (
               <Icon icon={link.icon ?? ""} />
             )}

@@ -98,10 +98,10 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-xl text-white/80 transition hover:border-white/10 hover:bg-white/[0.06] hover:text-accent"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-xl text-white/80 transition hover:border-white/10 hover:bg-white/[0.06] hover:text-accent"
             >
               {link.image ? (
-                <Image src={link.image} alt="" width={24} height={24} />
+                <Image src={link.image} alt="" width={24} height={24} className="opacity-80 brightness-0 invert transition group-hover:opacity-100" />
               ) : (
                 <Icon icon={link.icon ?? ""} />
               )}
