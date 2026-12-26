@@ -111,7 +111,7 @@ export default function Header() {
           </div>
           <Link
             href="/myresume"
-            className="-mt-1 pr-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/35 transition hover:text-accent"
+            className="-mt-1 pr-2 text-[9px] font-medium uppercase tracking-[0.18em] text-white/15 transition hover:text-accent"
           >
             my resume
           </Link>

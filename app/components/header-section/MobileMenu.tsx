@@ -71,7 +71,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       <Link
         href="/myresume"
         onClick={onClose}
-        className="mt-2 block text-center text-[10px] font-medium uppercase tracking-[0.18em] text-white/35 transition hover:text-accent"
+        className="mt-2 block text-center text-[9px] font-medium uppercase tracking-[0.18em] text-white/15 transition hover:text-accent"
       >
         my resume
       </Link>
