@@ -114,15 +114,12 @@ export default function Arcade() {
               <span className="text-xs font-semibold sm:text-base">
                 {game.label}
               </span>
-              <span className="hidden text-xs text-white/60 sm:block">
-                {game.blurb}
-              </span>
             </button>
           );
         })}
       </div>
 
-      <div className="glass-panel gradient-ring rounded-[2rem] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="glass-panel gradient-ring rounded-[2rem] px-4 py-4 sm:px-8 sm:py-6">
         {ActiveGame ? (
           <ActiveGame />
         ) : (
@@ -141,7 +138,7 @@ export default function Arcade() {
         )}
       </div>
 
-      <p className="mt-5 text-center text-xs text-white/50">
+      <p className="mt-3 text-center text-xs text-white/50">
         Best scores are saved on your device only.
       </p>
     </div>
