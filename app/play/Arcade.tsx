@@ -218,7 +218,7 @@ export default function Arcade() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-10.25rem)] min-h-[500px] flex-col gap-3 lg:grid lg:h-[calc(100dvh-11.25rem)] lg:min-h-[520px] lg:grid-cols-[13.75rem_minmax(0,1fr)] lg:gap-4">
+    <div className="flex h-[calc(100dvh-9.25rem)] min-h-[452px] flex-col gap-2 lg:grid lg:h-[calc(100dvh-11.25rem)] lg:min-h-[520px] lg:grid-cols-[13.75rem_minmax(0,1fr)] lg:gap-4">
       {/* Desktop sidebar */}
       <aside className="glass-panel gradient-ring hidden min-h-0 flex-col rounded-[2rem] p-3 lg:flex">
         <div className="flex items-center justify-between px-2 pb-3 pt-1">
@@ -252,7 +252,7 @@ export default function Arcade() {
       </aside>
 
       {/* Mobile current-game bar */}
-      <div className="glass-panel gradient-ring flex min-h-14 shrink-0 items-center gap-3 rounded-3xl py-2 pl-4 pr-2 lg:hidden">
+      <div className="glass-panel gradient-ring flex min-h-12 shrink-0 items-center gap-3 rounded-3xl py-1 pl-4 pr-1.5 lg:hidden">
         <span className="text-xl" aria-hidden="true">
           {activeGame.emoji}
         </span>
@@ -282,7 +282,7 @@ export default function Arcade() {
           is taller than the available screen height. */}
       <div
         ref={panelRef}
-        className="glass-panel gradient-ring min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-[2rem] px-4 py-4 sm:px-6 sm:py-5 lg:px-8"
+        className="glass-panel gradient-ring min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-[2rem] px-3 py-3 sm:px-6 sm:py-5 lg:px-8"
       >
         {ActiveGame ? (
           <ActiveGame />
@@ -302,7 +302,7 @@ export default function Arcade() {
         )}
       </div>
 
-      <p className="shrink-0 text-center text-[11px] text-white/45 lg:hidden">
+      <p className="hidden shrink-0 text-center text-[11px] text-white/45">
         Best scores are saved on your device only.
       </p>
 

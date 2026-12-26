@@ -125,35 +125,35 @@ export default function MinesweeperGame() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2.5 flex items-center justify-center gap-2 sm:mb-4 sm:justify-between sm:gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-white">Minesweeper 💣</h3>
-          <p className="text-sm text-white/65">
+          <h3 className="hidden text-base font-semibold text-white sm:block sm:text-lg">Minesweeper 💣</h3>
+          <p className="hidden text-sm text-white/65 sm:block">
             Reveal safe squares, flag the 10 mines. First tap is always safe.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-center">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 text-center sm:gap-2">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
             <p className="text-[10px] uppercase tracking-widest text-white/55">Mines</p>
             <p className="font-bold text-white">{MINES - flags}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
             <p className="text-[10px] uppercase tracking-widest text-white/55">Time</p>
             <p className="font-bold text-white">{seconds}s</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
             <p className="text-[10px] uppercase tracking-widest text-white/55">Best</p>
             <p className="font-bold text-sand">{best ? `${best}s` : "—"}</p>
           </div>
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap justify-center gap-2">
+      <div className="mb-2.5 flex flex-nowrap justify-center gap-1.5 sm:mb-4 sm:gap-2">
         <button
           type="button"
           aria-pressed={!flagMode}
           onClick={() => setFlagMode(false)}
-          className={`min-h-11 rounded-full border px-5 py-2.5 font-semibold transition ${!flagMode ? "border-accent/50 bg-accent/15 text-white" : "border-white/15 text-white/75 hover:text-white"}`}
+          className={`min-h-10 flex-1 rounded-full border px-3 py-2 text-sm font-semibold sm:min-h-11 sm:flex-none sm:px-5 sm:py-2.5 sm:text-base transition ${!flagMode ? "border-accent/50 bg-accent/15 text-white" : "border-white/15 text-white/75 hover:text-white"}`}
         >
           ⛏️ Dig
         </button>
@@ -161,16 +161,16 @@ export default function MinesweeperGame() {
           type="button"
           aria-pressed={flagMode}
           onClick={() => setFlagMode(true)}
-          className={`min-h-11 rounded-full border px-5 py-2.5 font-semibold transition ${flagMode ? "border-sand/60 bg-sand/20 text-white" : "border-white/15 text-white/75 hover:text-white"}`}
+          className={`min-h-10 flex-1 rounded-full border px-3 py-2 text-sm font-semibold sm:min-h-11 sm:flex-none sm:px-5 sm:py-2.5 sm:text-base transition ${flagMode ? "border-sand/60 bg-sand/20 text-white" : "border-white/15 text-white/75 hover:text-white"}`}
         >
           🚩 Flag
         </button>
-        <button type="button" onClick={restart} className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 py-2.5 font-semibold transition hover:brightness-110">
+        <button type="button" onClick={restart} className="btn-primary inline-flex min-h-10 flex-1 items-center justify-center rounded-full px-3 py-2 text-sm font-semibold sm:min-h-11 sm:flex-none sm:px-5 sm:py-2.5 sm:text-base transition hover:brightness-110">
           New game
         </button>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[420px] select-none grid-cols-9 gap-1" role="grid" aria-label="Minesweeper board">
+      <div className="mx-auto grid w-full max-w-[min(420px,calc(100dvh-22.5rem))] select-none grid-cols-9 gap-1 sm:max-w-[420px]" role="grid" aria-label="Minesweeper board">
         {board.map((cell, i) => (
           <button
             key={i}
@@ -178,7 +178,7 @@ export default function MinesweeperGame() {
             aria-label={`Row ${Math.floor(i / SIZE) + 1} column ${(i % SIZE) + 1}${cell.revealed ? cell.mine ? " mine" : ` ${cell.count} nearby` : cell.flagged ? " flagged" : ""}`}
             onClick={() => tap(i)}
             onContextMenu={(e) => { e.preventDefault(); tap(i, true); }}
-            className={`flex aspect-square min-h-9 items-center justify-center rounded-lg text-sm font-bold transition-colors sm:text-base ${
+            className={`flex aspect-square min-h-0 items-center justify-center rounded-md text-xs sm:rounded-lg sm:text-sm font-bold transition-colors sm:text-base ${
               cell.revealed
                 ? cell.mine
                   ? "bg-red-500/35 text-white"
@@ -191,7 +191,7 @@ export default function MinesweeperGame() {
         ))}
       </div>
 
-      <p aria-live="polite" className="mt-4 text-center text-sm text-white/70">
+      <p aria-live="polite" className="mt-2.5 min-h-5 text-center text-xs text-white/70 sm:mt-4 sm:text-sm">
         {status === "won" && `You cleared the field in ${seconds}s! 🎉`}
         {status === "lost" && "Boom! 💥 Tap New game to try again."}
         {status === "playing" && (flagMode ? "Flag mode: tap a square to place/remove a flag." : "Dig mode: tap to reveal. Right-click flags on desktop.")}

@@ -178,18 +178,18 @@ export default function SnakeGame() {
   }
 
   const dpadBtn =
-    "flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-2xl text-white/90 transition active:border-accent/60 active:text-accent";
+    "flex h-11 w-11 items-center justify-center rounded-2xl sm:h-14 sm:w-14 border border-white/10 bg-white/[0.05] text-2xl text-white/90 transition active:border-accent/60 active:text-accent";
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-white/70">
+      <div className="mb-2.5 flex flex-nowrap items-center justify-center gap-x-3 overflow-hidden whitespace-nowrap text-xs text-white/70 sm:mb-4 sm:gap-x-5 sm:text-sm">
         <span>Score: <strong className="text-white">{score}</strong></span>
         <span>Best: <strong className="text-accent">{best}</strong></span>
         <span className="hidden sm:inline">Arrow keys / WASD</span>
         <span className="sm:hidden">Swipe or use buttons</span>
       </div>
 
-      <div className="relative mx-auto w-full max-w-md">
+      <div className="relative mx-auto w-full max-w-[min(28rem,calc(100dvh-23.5rem))] sm:max-w-md">
         <canvas
           ref={canvasRef}
           width={510}
@@ -199,6 +199,15 @@ export default function SnakeGame() {
           className="aspect-square w-full touch-none rounded-3xl border border-white/10 bg-ink/60"
           aria-label="Snake game board"
         />
+        {phase === "playing" && (
+          <button
+            type="button"
+            onClick={() => setPhase("paused")}
+            className="absolute right-2 top-2 inline-flex min-h-9 items-center rounded-full border border-white/15 bg-ink/70 px-3.5 py-1.5 text-xs text-white/85 transition hover:border-accent/50 hover:text-accent sm:min-h-11 sm:px-5 sm:py-2 sm:text-sm"
+          >
+            Pause
+          </button>
+        )}
         {phase !== "playing" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl bg-ink/70 px-6 text-center">
             {phase === "over" && (
@@ -228,11 +237,11 @@ export default function SnakeGame() {
         )}
       </div>
 
-      <div className="mt-5 flex flex-col items-center gap-2 sm:hidden" aria-label="Snake controls">
+      <div className="mt-3 flex flex-col items-center gap-1.5 sm:hidden" aria-label="Snake controls">
         <button type="button" aria-label="Move up" className={dpadBtn} onClick={() => setDirection(0, -1)}>
           <Icon icon="lucide:chevron-up" aria-hidden="true" />
         </button>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <button type="button" aria-label="Move left" className={dpadBtn} onClick={() => setDirection(-1, 0)}>
             <Icon icon="lucide:chevron-left" aria-hidden="true" />
           </button>
@@ -245,17 +254,6 @@ export default function SnakeGame() {
         </div>
       </div>
 
-      {phase === "playing" && (
-        <div className="mt-4 text-center">
-          <button
-            type="button"
-            onClick={() => setPhase("paused")}
-            className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 py-2 text-sm text-white/80 transition hover:border-accent/50 hover:text-accent"
-          >
-            Pause
-          </button>
-        </div>
-      )}
     </div>
   );
 }

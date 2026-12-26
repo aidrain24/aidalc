@@ -149,30 +149,30 @@ export default function Game2048() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-white">2048 🔢</h3>
-          <p className="text-sm text-white/65">
+          <h3 className="text-base font-semibold text-white sm:text-lg">2048 🔢</h3>
+          <p className="hidden text-sm text-white/65 sm:block">
             Swipe or use arrow keys. Merge tiles to reach 2048!
           </p>
         </div>
-        <div className="flex items-center gap-2 text-center">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 text-center sm:gap-2">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
             <p className="text-[10px] uppercase tracking-widest text-white/55">Score</p>
             <p className="font-bold text-white">{score}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
             <p className="text-[10px] uppercase tracking-widest text-white/55">Best</p>
             <p className="font-bold text-sand">{best}</p>
           </div>
-          <button type="button" onClick={restart} className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 py-2.5 font-semibold transition hover:brightness-110">
+          <button type="button" onClick={restart} className="btn-primary inline-flex min-h-10 items-center rounded-full px-4 py-2 text-sm font-semibold sm:min-h-11 sm:px-5 sm:py-2.5 sm:text-base transition hover:brightness-110">
             New game
           </button>
         </div>
       </div>
 
       <div
-        className="relative mx-auto grid w-full max-w-[420px] touch-none select-none grid-cols-4 gap-2 rounded-3xl border border-white/10 bg-ink/50 p-2 sm:gap-2.5 sm:p-3"
+        className="relative mx-auto grid w-full max-w-[min(420px,calc(100dvh-16.5rem))] touch-none sm:max-w-[420px] select-none grid-cols-4 gap-2 rounded-3xl border border-white/10 bg-ink/50 p-2 sm:gap-2.5 sm:p-3"
         onTouchStart={(e) => {
           const t = e.touches[0];
           touch.current = { x: t.clientX, y: t.clientY };
@@ -208,7 +208,7 @@ export default function Game2048() {
             <p className="text-sm text-white/70">Score {score} · Best {best}</p>
             <div className="flex flex-wrap justify-center gap-2">
               {won && !over && (
-                <button type="button" onClick={() => setKeepGoing(true)} className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 py-2.5 font-semibold transition hover:brightness-110">
+                <button type="button" onClick={() => setKeepGoing(true)} className="btn-primary inline-flex min-h-10 items-center rounded-full px-4 py-2 text-sm font-semibold sm:min-h-11 sm:px-5 sm:py-2.5 sm:text-base transition hover:brightness-110">
                   Keep going
                 </button>
               )}

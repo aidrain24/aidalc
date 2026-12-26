@@ -71,7 +71,7 @@ export default function ReactionGame() {
         type="button"
         onClick={tap}
         aria-live="polite"
-        className={`flex min-h-64 w-full select-none flex-col items-center justify-center gap-2 rounded-3xl border px-6 py-10 text-center transition-colors duration-150 ${styles[phase]}`}
+        className={`flex min-h-[min(16rem,44dvh)] w-full select-none flex-col items-center justify-center gap-2 rounded-3xl border px-6 py-6 sm:min-h-64 sm:py-10 text-center transition-colors duration-150 ${styles[phase]}`}
       >
         {phase === "idle" && (
           <>
@@ -109,7 +109,7 @@ export default function ReactionGame() {
           </>
         )}
       </button>
-      <p className="mt-4 text-center text-sm text-white/60">
+      <p className="mt-3 text-center text-sm text-white/60">
         {best ? `Your best: ${best} ms · ${rank(best)}` : "No score yet — set your best!"}
       </p>
     </div>

@@ -101,14 +101,14 @@ export default function MemoryGame() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-white/70">
+      <div className="mb-2.5 flex flex-nowrap items-center justify-center gap-x-3 overflow-hidden whitespace-nowrap text-xs text-white/70 sm:mb-4 sm:gap-x-5 sm:text-sm">
         <span>Moves: <strong className="text-white">{moves}</strong></span>
         <span>Time: <strong className="text-white">{seconds}s</strong></span>
         <span>Pairs: <strong className="text-white">{matched.size}/{SYMBOLS.length}</strong></span>
         {best && <span>Best: <strong className="text-accent">{best.moves} moves · {best.seconds}s</strong></span>}
       </div>
 
-      <div className="mx-auto grid max-w-md grid-cols-4 gap-2.5 sm:gap-3">
+      <div className="mx-auto grid w-full max-w-[min(28rem,calc(100dvh-19.5rem))] grid-cols-4 gap-2 sm:gap-3">
         {deck.map((card, index) => {
           const faceUp = open.includes(index) || matched.has(card.symbol);
           const isMatched = matched.has(card.symbol);
@@ -144,15 +144,15 @@ export default function MemoryGame() {
       </div>
 
       {won && (
-        <p className="mt-5 text-center text-lg font-semibold text-white" aria-live="polite">
+        <p className="mt-3 text-center text-base font-semibold sm:mt-5 sm:text-lg text-white" aria-live="polite">
           🎉 You matched all pairs in {moves} moves · {seconds}s!
         </p>
       )}
-      <div className="mt-5 text-center">
+      <div className="mt-3 text-center sm:mt-5">
         <button
           type="button"
           onClick={reset}
-          className="btn-primary inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 font-semibold transition hover:brightness-110"
+          className="btn-primary inline-flex min-h-11 items-center justify-center rounded-full px-7 py-2.5 sm:min-h-12 sm:py-3 font-semibold transition hover:brightness-110"
         >
           {won ? "Play again" : "Shuffle / restart"}
         </button>

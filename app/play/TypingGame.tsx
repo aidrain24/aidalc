@@ -87,19 +87,19 @@ export default function TypingGame() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2.5 flex items-center justify-center gap-2 sm:mb-4 sm:justify-between sm:gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-white">Typing test ⌨️</h3>
-          <p className="text-sm text-white/65">Type the words for 30 seconds. Timer starts on your first key.</p>
+          <h3 className="hidden text-base font-semibold text-white sm:block sm:text-lg">Typing test ⌨️</h3>
+          <p className="hidden text-sm text-white/65 sm:block">Type the words for 30 seconds. Timer starts on your first key.</p>
         </div>
-        <div className="flex items-center gap-2 text-center">
+        <div className="flex shrink-0 items-center gap-1.5 text-center sm:gap-2">
           {[
             ["Time", `${timeLeft}s`],
             ["WPM", String(wpm)],
             ["Accuracy", `${accuracy}%`],
             ["Best", best ? String(best) : "—"],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+            <div key={label} className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
               <p className="text-[10px] uppercase tracking-widest text-white/55">{label}</p>
               <p className={`font-bold ${label === "Best" ? "text-sand" : "text-white"}`}>{value}</p>
             </div>
@@ -108,7 +108,7 @@ export default function TypingGame() {
       </div>
 
       <div
-        className="rounded-3xl border border-white/10 bg-ink/50 px-5 py-6 text-xl leading-relaxed sm:text-2xl"
+        className="rounded-3xl border border-white/10 bg-ink/50 px-4 py-4 text-lg leading-relaxed sm:px-5 sm:py-6 sm:text-2xl"
         aria-label="Words to type"
         onClick={() => inputRef.current?.focus()}
       >
@@ -153,10 +153,10 @@ export default function TypingGame() {
         autoCapitalize="none"
         spellCheck={false}
         aria-label="Type the words here"
-        className="mt-4 min-h-12 w-full rounded-2xl border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/45 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:opacity-60"
+        className="mt-3 min-h-11 w-full rounded-2xl sm:mt-4 sm:min-h-12 border border-white/15 bg-ink/60 px-4 py-3 text-base text-white placeholder:text-white/45 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:opacity-60"
       />
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-4 sm:gap-3">
         <button type="button" onClick={restart} className="btn-primary inline-flex min-h-11 items-center rounded-full px-6 py-2.5 font-semibold transition hover:brightness-110">
           {phase === "done" ? "Try again" : "Restart"}
         </button>

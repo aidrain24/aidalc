@@ -74,19 +74,19 @@ export default function AimGame() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-2.5 flex items-center justify-center gap-2 sm:mb-4 sm:justify-between sm:gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-white">Aim trainer 🎯</h3>
-          <p className="text-sm text-white/65">Tap the targets as fast as you can for 30 seconds.</p>
+          <h3 className="hidden text-base font-semibold text-white sm:block sm:text-lg">Aim trainer 🎯</h3>
+          <p className="hidden text-sm text-white/65 sm:block">Tap the targets as fast as you can for 30 seconds.</p>
         </div>
-        <div className="flex items-center gap-2 text-center">
+        <div className="flex shrink-0 items-center gap-1.5 text-center sm:gap-2">
           {[
             ["Time", `${timeLeft}s`],
             ["Hits", String(hits)],
             ["Accuracy", `${accuracy}%`],
             ["Best", best ? String(best) : "—"],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-1.5">
+            <div key={label} className="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-1 sm:rounded-2xl sm:px-3 sm:py-1.5">
               <p className="text-[10px] uppercase tracking-widest text-white/55">{label}</p>
               <p className={`font-bold ${label === "Best" ? "text-sand" : "text-white"}`}>{value}</p>
             </div>
@@ -95,7 +95,7 @@ export default function AimGame() {
       </div>
 
       <div
-        className="relative mx-auto h-[380px] w-full max-w-[560px] touch-none select-none overflow-hidden rounded-3xl border border-white/10 bg-ink/50 sm:h-[420px]"
+        className="relative mx-auto h-[min(380px,calc(100dvh-17.5rem))] min-h-[240px] w-full max-w-[560px] touch-none select-none overflow-hidden rounded-3xl border border-white/10 bg-ink/50 sm:h-[420px]"
         onPointerDown={() => shoot(false)}
         role="application"
         aria-label="Aim trainer arena"
@@ -122,7 +122,7 @@ export default function AimGame() {
         {phase !== "running" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
             <p className="text-4xl" aria-hidden="true">🎯</p>
-            <p aria-live="polite" className="text-lg font-semibold text-white">
+            <p aria-live="polite" className="hidden text-base font-semibold text-white sm:block sm:text-lg">
               {phase === "idle"
                 ? "Ready to test your aim?"
                 : `${hits} hits · ${accuracy}% accuracy${hits >= best && hits > 0 ? " — new best! 🎉" : ""}`}
@@ -137,7 +137,7 @@ export default function AimGame() {
           </div>
         )}
       </div>
-      <p className="mt-3 text-center text-xs text-white/50">
+      <p className="mt-2.5 hidden text-center text-xs text-white/50 sm:mt-3 sm:block">
         Misses count against accuracy — fast and precise wins.
       </p>
     </div>
