@@ -12,6 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: "https://www.aidra.in/guestbook",
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
     // /contactme is intentionally omitted: it carries Aidrain's exact
     // dormitory address and is meant for QR-code/direct access only.
     // /myresume is likewise omitted: it contains personal information

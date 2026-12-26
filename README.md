@@ -44,6 +44,19 @@ NEXT_PUBLIC_CRISP_WEBSITE_ID=
 The same variables must be set in the Vercel project for the live form and
 chat to work.
 
+## Guestbook
+
+`/guestbook` lets visitors leave a public hello. There is no database in
+v1: submissions go to Aidrain on Telegram (@aidalc_bot) via
+`app/api/guestbook/route.ts` (honeypot, bot filter, 2 messages per
+10 minutes per IP) and are **not** published automatically. To approve a
+message, Aidrain tells Muse, who adds it to `app/data/guestbook.ts`
+(newest first) and deploys. The visitor sees their own message locally
+as a "Pending approval" card (localStorage) in the meantime.
+
+Future upgrade path: store entries in Vercel KV/Postgres with an approve
+action (e.g. from the private dashboard) so publishing needs no deploy.
+
 ## Live chat (Crisp)
 
 Visitor chat uses [Crisp](https://crisp.chat) (free plan). The widget is

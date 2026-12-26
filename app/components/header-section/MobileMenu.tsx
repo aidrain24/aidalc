@@ -56,6 +56,15 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
               </li>
             );
           })}
+          <li>
+            <Link
+              href="/guestbook"
+              onClick={onClose}
+              className="flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-lg text-white/80 transition hover:bg-white/[0.06]"
+            >
+              Guestbook 📖
+            </Link>
+          </li>
         </ul>
       </nav>
 

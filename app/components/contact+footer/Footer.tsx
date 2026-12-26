@@ -39,6 +39,14 @@ export default function Footer() {
           ))}
           <li>
             <Link
+              href="/guestbook"
+              className="inline-flex min-h-11 items-center px-1 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-accent"
+            >
+              Guestbook 📖
+            </Link>
+          </li>
+          <li>
+            <Link
               href="/contactme"
               className="inline-flex min-h-11 items-center px-1 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-accent"
             >
