@@ -148,14 +148,13 @@ export default function Contact() {
             Say hello
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Thanks for stopping by. I&apos;m based in Taiwan — if
-            you&apos;d like to get in touch, send a message below and
-            I&apos;ll get back to you when I can. Prefer chat apps?{" "}
+            Thanks for stopping by. Send a message below, or reach me
+            through{" "}
             <Link
               href="/contactme"
               className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
             >
-              All my contact links are on one page
+              my contact links
             </Link>
             , or sign my{" "}
             <Link

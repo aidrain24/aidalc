@@ -5,8 +5,29 @@ import About from "./components/about-section/About";
 import Contact from "./components/contact+footer/Contact";
 import Footer from "./components/contact+footer/Footer";
 import BackToTop from "./components/ui/BackToTop";
+import { DEFAULT_CODING_SKILLS } from "./data/skillsGraph";
+import { getCodingSkills, skillsDbConfigured } from "./lib/skillsDb";
 
-export default function Home() {
+// ISR: homepage stays fast/static; dashboard saves call
+// revalidatePath("/") so skill edits appear on next load, and this
+// 30s window is only a fallback refresh.
+export const revalidate = 30;
+
+async function loadCodingSkills() {
+  if (!skillsDbConfigured()) return DEFAULT_CODING_SKILLS;
+  try {
+    return (await getCodingSkills()) ?? DEFAULT_CODING_SKILLS;
+  } catch (error) {
+    console.error(
+      "homepage: getCodingSkills failed, using defaults",
+      error instanceof Error ? `${error.name}: ${error.message}` : error
+    );
+    return DEFAULT_CODING_SKILLS;
+  }
+}
+
+export default async function Home() {
+  const codingSkills = await loadCodingSkills();
   return (
     <main id="main-content" className="home-shell">
       {/* Ambient animated background layers (decorative only). */}
@@ -18,7 +39,7 @@ export default function Home() {
         <span className="home-bg__sweep" />
       </div>
       <Hero />
-      <Skills />
+      <Skills codingSkills={codingSkills} />
       <Works />
       <About />
       <Contact />

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
-import { FACTS } from "@/app/data/site";
 import { syne } from "@/app/fonts";
 import { useSectionInView } from "@/app/hooks/useSectionInView";
 
@@ -57,14 +56,6 @@ export default function Hero() {
       />
 
       <div className="min-w-0">
-        <motion.p
-          {...fadeUp(0)}
-          className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-ink/50 py-2 pl-3.5 pr-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-[13px]"
-        >
-          <span aria-hidden="true" className="status-dot h-2 w-2 shrink-0 rounded-full bg-accent" />
-          <span className="truncate">Taiwan · UTC+8 — personal portfolio</span>
-        </motion.p>
-
         <motion.p
           {...fadeUp(0.05)}
           className="mb-4 text-[13px] font-semibold uppercase tracking-[0.28em] text-accent sm:mb-5 sm:text-sm"
@@ -121,18 +112,17 @@ export default function Hero() {
           {...fadeUp(0.16)}
           className="mt-7 max-w-xl text-base leading-relaxed text-white/80 sm:mt-8 sm:text-lg md:text-xl"
         >
-          Previously a Junior Zoho Developer at The CRM Carpenters
-          (Jan 2021–Jun 2025), where I built Zoho CRM and Creator solutions
-          with Deluge automations and integrations, backed by JavaScript,
-          TypeScript, React, and Next.js.
+          Before this, I was a Junior Zoho Developer at The CRM
+          Carpenters (2021–2025), building CRM and Creator solutions with
+          Deluge, JavaScript, and TypeScript.
         </motion.p>
 
         <motion.p
           {...fadeUp(0.24)}
           className="mt-5 max-w-xl border-l-2 border-accent/50 pl-4 text-base leading-relaxed text-white/70 sm:text-lg"
         >
-          This is my personal portfolio — a record of my work, my
-          background, and the tools I&apos;ve used along the way.
+          This is my personal portfolio: my work, my background, and the
+          tools I use.
         </motion.p>
 
         <motion.div
@@ -154,24 +144,6 @@ export default function Hero() {
           </a>
         </motion.div>
 
-        <motion.dl
-          {...fadeUp(0.4)}
-          className="mt-12 grid grid-cols-1 gap-3 min-[560px]:grid-cols-3"
-        >
-          {FACTS.map((fact) => (
-            <div
-              key={fact.label}
-              className="glass-panel rounded-2xl px-4 py-3.5"
-            >
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent/90">
-                {fact.label}
-              </dt>
-              <dd className="mt-1 font-medium leading-snug text-white/90">
-                {fact.value}
-              </dd>
-            </div>
-          ))}
-        </motion.dl>
       </div>
 
       <motion.div
@@ -180,24 +152,6 @@ export default function Hero() {
         transition={{ delay: 0.2, duration: 0.7, ease: EASE }}
         className="relative mx-auto w-full max-w-[19rem] sm:max-w-sm lg:max-w-[26rem]"
       >
-        {/* Orbital rings + glow behind the portrait frame. */}
-        <div
-          aria-hidden="true"
-          className="aurora-blob pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[115%] w-[115%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.22),transparent_65%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="orbit-ring pointer-events-none absolute -inset-3 rounded-full border border-dashed border-accent/25 min-[400px]:-inset-5 sm:-inset-8"
-        >
-          <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-sand" />
-        </div>
-        <div
-          aria-hidden="true"
-          className="orbit-ring-reverse pointer-events-none absolute -inset-10 hidden rounded-full border border-white/[0.07] sm:block"
-        >
-          <span className="absolute bottom-[12%] right-[6%] h-1.5 w-1.5 rounded-full bg-accent" />
-        </div>
-
         <div className="gradient-ring relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sand/90 via-sand/70 to-accent/40 shadow-soft">
           <Image
             src="/transparent-ade-min.png"
@@ -214,40 +168,8 @@ export default function Hero() {
           />
         </div>
 
-        {/* Floating fact chips (decorative duplicates of hero facts). */}
-        <div
-          aria-hidden="true"
-          className="chip-float absolute -left-3 top-8 rounded-2xl border border-white/10 bg-ink/85 px-3.5 py-2.5 shadow-card sm:-left-8"
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">
-            Currently
-          </p>
-          <p className="mt-0.5 whitespace-nowrap text-sm font-semibold text-white">
-            RM / Technician · OSE
-          </p>
-        </div>
-        <div
-          aria-hidden="true"
-          className="chip-float-late absolute -right-2 bottom-10 rounded-2xl border border-white/10 bg-ink/85 px-3.5 py-2.5 shadow-card sm:-right-6"
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sand">
-            Background
-          </p>
-          <p className="mt-0.5 whitespace-nowrap text-sm font-semibold text-white">
-            Zoho Developer · 2021–2025
-          </p>
-        </div>
       </motion.div>
 
-      <motion.a
-        {...fadeUp(0.55)}
-        href="#skills"
-        aria-label="Scroll to skills"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/50 transition hover:text-accent lg:flex [@media(max-height:860px)]:lg:hidden"
-      >
-        Scroll
-        <span aria-hidden="true" className="h-10 w-px bg-gradient-to-b from-accent/70 to-transparent" />
-      </motion.a>
     </section>
   );
 }

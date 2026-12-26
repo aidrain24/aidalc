@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import CodingSkillsEditor from "./CodingSkillsEditor";
 
 /* Types mirror app/api/dashboard/data/route.ts + app/lib/ga4.ts. */
 
@@ -895,6 +896,8 @@ export default function DashboardClient() {
       ) : null}
 
       <GuestbookPanel />
+
+      <CodingSkillsEditor />
 
       {stats ? (
         <>

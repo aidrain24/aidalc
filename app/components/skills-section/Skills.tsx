@@ -3,23 +3,19 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { PROCESS_STEPS, SKILLS } from "@/app/data/site";
+import type { CodingSkill } from "@/app/data/skillsGraph";
+import CodingSkillsGraph from "./CodingSkillsGraph";
 import { useSectionInView } from "@/app/hooks/useSectionInView";
 import AnimatedBody from "../ui/AnimatedBody";
 import Title from "../ui/Title";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
-// Bento rhythm on large screens: first and last cards span wider.
-const BENTO_SPAN = [
-  "lg:col-span-2",
-  "",
-  "",
-  "",
-  "",
-  "lg:col-span-2",
-] as const;
-
-export default function Skills() {
+export default function Skills({
+  codingSkills,
+}: {
+  codingSkills: CodingSkill[];
+}) {
   const ref = useSectionInView("skills", { threshold: 0.1 });
   const reduceMotion = useReducedMotion();
 
@@ -27,20 +23,20 @@ export default function Skills() {
     <section
       ref={ref}
       id="skills"
-      className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
+      className="relative border-t border-white/5 py-16 sm:py-20 md:py-24"
     >
       <Title eyebrow="Skills & tools" index="01">
         What I&apos;ve worked with
       </Title>
 
       <AnimatedBody className="-mt-4 mb-12 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg md:-mt-8 md:mb-14">
-        Most of these come from my previous role as a Junior Zoho
-        Developer (Jan 2021 – Jun 2025), alongside the web tools I studied
-        and still enjoy building with. This is simply a record of the
-        tools I know and the kind of work I&apos;ve done.
+        Tools from my Zoho developer years (2021–2025) and the web
+        stack I still build with today.
       </AnimatedBody>
 
-      <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+      <CodingSkillsGraph skills={codingSkills} />
+
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {SKILLS.map((skill, index) => (
           <motion.li
             key={skill.title}
@@ -52,24 +48,14 @@ export default function Skills() {
               delay: reduceMotion ? 0 : (index % 4) * 0.07,
               ease: EASE,
             }}
-            className={`group glass-panel relative flex flex-col overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7 ${BENTO_SPAN[index] ?? ""}`}
+            className="group glass-panel relative flex flex-col rounded-[1.75rem] p-6"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.16),transparent_65%)] opacity-0 transition duration-500 group-hover:opacity-100"
-            />
-            <div className="relative mb-6 flex items-start justify-between gap-4">
+            <div className="relative mb-5">
               <span
                 aria-hidden="true"
                 className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-2xl text-accent shadow-glow transition duration-300 group-hover:scale-105"
               >
                 <Icon icon={skill.icon} />
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-sm font-bold tracking-[0.2em] text-white/30"
-              >
-                {String(index + 1).padStart(2, "0")}
               </span>
             </div>
             <h3 className="relative text-xl font-bold leading-tight">
@@ -95,7 +81,7 @@ export default function Skills() {
         ))}
       </ul>
 
-      <div className="relative mt-20 md:mt-24">
+      <div className="relative mt-16 md:mt-20">
         <div className="flex items-center gap-4">
           <h3 className="shrink-0 text-2xl font-bold leading-tight sm:text-3xl">
             How I like to build

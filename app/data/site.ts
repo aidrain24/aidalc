@@ -145,18 +145,6 @@ export const CONTACT_LINKS: ContactLink[] = [
   },
 ];
 
-export type Fact = {
-  label: string;
-  value: string;
-};
-
-/** Derived facts only — location, current role, and past Zoho role dates. */
-export const FACTS: Fact[] = [
-  { label: "Based in", value: "Taiwan (UTC+8)" },
-  { label: "Currently", value: "RM / Technician at OSE" },
-  { label: "Zoho background", value: "Jan 2021 – Jun 2025" },
-];
-
 export type Skill = {
   title: string;
   description: string;
@@ -172,42 +160,42 @@ export const SKILLS: Skill[] = [
   {
     title: "Zoho CRM",
     description:
-      "Customizing modules, fields, layouts, and pipelines so records and processes stayed organized and easy to follow.",
+      "Custom modules, fields, layouts, and pipelines that keep records organized.",
     icon: "lucide:sliders-horizontal",
     tags: ["Zoho CRM", "Layouts", "Pipelines"],
   },
   {
     title: "Zoho Creator apps",
     description:
-      "Building custom internal apps and forms in Zoho Creator to streamline everyday business operations.",
+      "Custom internal apps and forms that simplify daily operations.",
     icon: "lucide:app-window",
     tags: ["Zoho Creator", "Forms", "Custom apps"],
   },
   {
     title: "Deluge automation",
     description:
-      "Writing workflows, custom functions, and scheduled actions in Deluge to automate repetitive steps.",
+      "Workflows and custom functions that automate repetitive work.",
     icon: "lucide:workflow",
     tags: ["Deluge", "Workflows", "Custom functions"],
   },
   {
     title: "Integrations & APIs",
     description:
-      "Connecting Zoho CRM and other Zoho tools with third-party applications through APIs and webhooks.",
+      "Connecting Zoho with third-party tools through APIs and webhooks.",
     icon: "lucide:cable",
     tags: ["REST APIs", "Webhooks", "Third-party tools"],
   },
   {
     title: "Reporting & data",
     description:
-      "Creating and optimizing reports and dashboards, and keeping records complete, consistent, and trustworthy.",
+      "Reports and dashboards built on clean, consistent data.",
     icon: "lucide:bar-chart-3",
     tags: ["Reports", "Dashboards", "Data quality"],
   },
   {
     title: "Web development",
     description:
-      "Building for the web with JavaScript, TypeScript, React, and Next.js — including this site.",
+      "JavaScript, TypeScript, React, and Next.js — including this site.",
     icon: "lucide:code",
     tags: ["JavaScript", "TypeScript", "React", "Next.js"],
   },
@@ -222,22 +210,22 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     title: "Understand first",
     description:
-      "I like to understand how the work actually flows — who does what, and where things slow down — before building anything.",
+      "Understand the workflow and where it slows down before building.",
   },
   {
     title: "Build it simply",
     description:
-      "I set up modules, apps, or automations keeping the structure simple enough to maintain and explain later.",
+      "Keep the structure simple to maintain and explain.",
   },
   {
     title: "Test with real data",
     description:
-      "I walk through realistic records and edge cases, then adjust fields, rules, and permissions as needed.",
+      "Test with realistic records and edge cases, then refine.",
   },
   {
     title: "Write it down",
     description:
-      "I keep short notes on what changed and how it works, so future me — or anyone else — can pick it up with confidence.",
+      "Document what changed and how it works.",
   },
 ];
 

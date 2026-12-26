@@ -44,6 +44,18 @@ NEXT_PUBLIC_CRISP_WEBSITE_ID=
 The same variables must be set in the Vercel project for the live form and
 chat to work.
 
+## Coding skills graph
+
+The homepage Skills section shows an animated "Coding skills by
+language" graph (self-rated proficiency). Aidrain edits languages
+and percentages in the private `/dashboard` ("Coding skills graph"
+panel: rename, slider/number percent, add/remove rows, Save).
+Values are stored in Neon (`guestbook_settings` key `coding_skills`,
+see `app/lib/skillsDb.ts`); defaults live in
+`app/data/skillsGraph.ts` and are used until first save or if the
+database is unavailable. Saving revalidates the homepage, so edits
+appear on the next load (homepage ISR fallback is 30s).
+
 ## Guestbook
 
 `/guestbook` lets visitors leave a public hello. Submissions are saved
