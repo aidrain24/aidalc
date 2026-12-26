@@ -1,10 +1,9 @@
 /**
- * Static guestbook seeds shown on /guestbook. The host welcome note
- * below is only the fallback/default: once the database is connected,
- * Aidrain edits it in the private /dashboard and the saved version
- * (guestbook_settings, see app/lib/guestbookDb.ts) is what the wall
- * shows. The first approved message (from the v1 Telegram-only flow)
- * is a static seed and always shows. New submissions are stored in
+ * Guestbook types. No static messages show on /guestbook: the wall
+ * shows only the host welcome Aidrain saved in /dashboard
+ * (guestbook_settings, see app/lib/guestbookDb.ts) plus approved
+ * database messages. HOST_GUESTBOOK_MESSAGE below is only the
+ * dashboard editor prefill before first save. Submissions are stored in
  * Neon Postgres, Aidrain approves/rejects/hides them in /dashboard,
  * and approved ones merge into the wall at request time — no deploy
  * needed.
@@ -36,17 +35,5 @@ export const HOST_GUESTBOOK_MESSAGE: HostGuestbookMessage = {
   country: "Taiwan",
 };
 
-export const HOST_GUESTBOOK_DATE = "2026-12-26";
-
-export const GUESTBOOK_ENTRIES: GuestbookEntry[] = [
-  {
-    name: "aid from you heart",
-    message: "tebab tetststs",
-    date: "2026-12-26",
-    emoji: "🇹🇼",
-    country: "TW",
-  },
-  { ...HOST_GUESTBOOK_MESSAGE, date: HOST_GUESTBOOK_DATE, host: true },
-];
 
 export const GUESTBOOK_EMOJIS = ["👋", "😊", "🎮", "🌟", "🇹🇼", "🇵🇭", "❤️", "🚀"] as const;
