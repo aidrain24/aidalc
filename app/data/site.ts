@@ -53,15 +53,27 @@ export const SOCIAL_LINKS: SocialLink[] = [
     icon: "entypo-social:facebook",
   },
   {
-    href: "https://github.com/aidrain24",
-    label: "Aidrain Alcantara on GitHub",
-    shortLabel: "GitHub",
-    icon: "hugeicons:github",
+    href: "https://www.tiktok.com/@aidrain24",
+    label: "Aidrain Alcantara on TikTok",
+    shortLabel: "TikTok",
+    icon: "hugeicons:tiktok",
+  },
+  {
+    href: "https://www.instagram.com/aidra.inc",
+    label: "Aidrain Alcantara on Instagram",
+    shortLabel: "Instagram",
+    icon: "hugeicons:instagram",
+  },
+  {
+    href: "https://www.onlinejobs.ph/jobseekers/info/3848380",
+    label: "Aidrain Alcantara on OnlineJobs.ph",
+    shortLabel: "OnlineJobs.ph",
+    image: "/onlinejobsph.png",
   },
 ];
 
 export const PROFILE_LINKS = SOCIAL_LINKS.filter((link) =>
-  ["GitHub", "Facebook", "Messenger"].includes(link.shortLabel),
+  ["Facebook", "Messenger", "TikTok", "Instagram", "OnlineJobs.ph"].includes(link.shortLabel),
 );
 
 export type ContactPlatform =
