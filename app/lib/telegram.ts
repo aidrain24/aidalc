@@ -11,10 +11,12 @@ function chatId(): string {
   return process.env.TELEGRAM_CHAT_ID || DEFAULT_CHAT_ID;
 }
 
-export async function sendTelegramMessage(html: string): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+export async function sendTelegramMessageDetailed(
+  html: string
+): Promise<{ ok: boolean; error?: string }> {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const chatIdValue = chatId();
-  if (!token || !chatIdValue) return false;
+  if (!token || !chatIdValue) return { ok: false, error: "not_configured" };
   try {
     const res = await fetch(
       `https://api.telegram.org/bot${token}/sendMessage`,
@@ -29,10 +31,22 @@ export async function sendTelegramMessage(html: string): Promise<boolean> {
         }),
       }
     );
-    return res.ok;
+    if (res.ok) return { ok: true };
+    const data = (await res.json().catch(() => null)) as {
+      description?: string;
+    } | null;
+    // Telegram error descriptions are safe to surface (no secrets).
+    return {
+      ok: false,
+      error: (data?.description || `http_${res.status}`).slice(0, 160),
+    };
   } catch {
-    return false;
+    return { ok: false, error: "network_error" };
   }
+}
+
+export async function sendTelegramMessage(html: string): Promise<boolean> {
+  return (await sendTelegramMessageDetailed(html)).ok;
 }
 
 export function telegramConfigured(): boolean {

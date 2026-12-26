@@ -1,7 +1,11 @@
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { formatVisitMessage, isBotUserAgent } from "@/app/lib/analytics";
-import { sendTelegramMessage, telegramConfigured } from "@/app/lib/telegram";
+import {
+  sendTelegramMessage,
+  sendTelegramMessageDetailed,
+  telegramConfigured,
+} from "@/app/lib/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,12 +36,13 @@ export async function GET(req: NextRequest) {
     if (!telegramConfigured()) {
       return NextResponse.json({ ok: false, status: "not_configured" });
     }
-    const sent = await sendTelegramMessage(
+    const result = await sendTelegramMessageDetailed(
       "✅ <b>Test alert from aidra.in</b>\nYour Telegram visitor notifications are working."
     );
     return NextResponse.json({
-      ok: sent,
-      status: sent ? "test_sent" : "telegram_error",
+      ok: result.ok,
+      status: result.ok ? "test_sent" : "telegram_error",
+      error: result.error || null,
       telegramConfigured: true,
     });
   }
