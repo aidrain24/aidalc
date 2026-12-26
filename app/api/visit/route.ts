@@ -18,24 +18,34 @@ function clean(value: unknown, max = 80): string {
   return typeof value === "string" ? value.slice(0, max).trim() : "";
 }
 
+/** Diagnostic: reports configuration status only, never secrets. */
+export async function GET() {
+  return NextResponse.json({
+    ok: true,
+    telegramConfigured: telegramConfigured(),
+    gaConfigured: true,
+  });
+}
+
 export async function POST(req: NextRequest) {
-  const noContent = new NextResponse(null, { status: 204 });
+  const reply = (status: string) =>
+    NextResponse.json({ ok: status === "sent", status });
   try {
-    if (!telegramConfigured()) return noContent;
-    if (isBotUserAgent(req.headers.get("user-agent"))) return noContent;
+    if (!telegramConfigured()) return reply("not_configured");
+    if (isBotUserAgent(req.headers.get("user-agent"))) return reply("bot_filtered");
 
     const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") return noContent;
+    if (!body || typeof body !== "object") return reply("bad_payload");
 
     const pathname = clean((body as Record<string, unknown>).pathname, 120);
-    if (!pathname.startsWith("/")) return noContent;
+    if (!pathname.startsWith("/")) return reply("bad_path");
 
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const ipHash = createHash("sha256").update(ip).digest("hex");
     const now = Date.now();
     const last = recentAlerts.get(ipHash) || 0;
-    if (now - last < DEDUPE_MS) return noContent;
+    if (now - last < DEDUPE_MS) return reply("deduped");
     recentAlerts.set(ipHash, now);
     // Keep the map small.
     if (recentAlerts.size > 1000) {
@@ -65,10 +75,11 @@ export async function POST(req: NextRequest) {
       language: clean((body as Record<string, unknown>).language, 20),
     });
 
-    await sendTelegramMessage(message);
-    return noContent;
+    const sent = await sendTelegramMessage(message);
+    if (!sent) recentAlerts.delete(ipHash);
+    return reply(sent ? "sent" : "telegram_error");
   } catch {
     // Never break the site because of an alert failure.
-    return noContent;
+    return reply("error");
   }
 }
