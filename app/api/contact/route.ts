@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { escapeTelegramHtml, isBotUserAgent } from "@/app/lib/analytics";
-import { sendContactAutoReply } from "@/app/lib/email";
+import { sendContactAutoReply, sendContactOwnerCopy } from "@/app/lib/email";
 import {
   sendTelegramMessageDetailed,
   telegramConfigured,
@@ -21,7 +21,8 @@ export const dynamic = "force-dynamic";
  * logged; serverless instances don't share memory).
  *
  * After Telegram accepts the message, a confirmation auto-reply email
- * is sent to the sender via Resend (app/lib/email.ts) — only at that
+ * is sent to the sender and an owner copy to Aidrain's Gmail (Reply-To
+ * = sender) via Resend (app/lib/email.ts) — only at that
  * point, so honeypot/validation/rate-limit failures never trigger an
  * email to an arbitrary address. Email is best-effort: if Resend is
  * not configured or fails, the request still succeeds and the
@@ -127,9 +128,14 @@ export async function POST(req: NextRequest) {
       return reply(false, 502, "send_failed");
     }
 
-    // Best-effort confirmation email to the sender. Never fail the
-    // request over it, and don't leak Resend error details.
-    const autoReply = await sendContactAutoReply(name, email);
+    // Best-effort emails: confirmation to the sender + owner copy to
+    // Aidrain's Gmail. Never fail the request over them, and don't
+    // leak Resend error details. emailSent reports the auto-reply
+    // result so the form toast is unchanged.
+    const [autoReply] = await Promise.all([
+      sendContactAutoReply(name, email),
+      sendContactOwnerCopy(name, email, message, time),
+    ]);
     return NextResponse.json(
       { ok: true, emailSent: autoReply.sent },
       { status: 200 }
