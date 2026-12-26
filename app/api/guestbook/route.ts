@@ -3,8 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { GUESTBOOK_EMOJIS } from "@/app/data/guestbook";
 import { escapeTelegramHtml, isBotUserAgent } from "@/app/lib/analytics";
 import {
+  getHostGuestbookMessage,
   guestbookDbConfigured,
   insertPendingGuestbook,
+  listApprovedGuestbook,
 } from "@/app/lib/guestbookDb";
 import {
   sendTelegramMessageDetailed,
@@ -53,6 +55,46 @@ function rateLimited(ipHash: string, now: number): boolean {
     });
   }
   return false;
+}
+
+/**
+ * Diagnostic: counts/booleans only — no message contents, names, or
+ * secrets. Lets us tell apart "env missing on this deployment" vs
+ * "DB read failing" vs "data present but wall rendering wrong".
+ */
+export async function GET() {
+  const dbConfigured = guestbookDbConfigured();
+  let approvedCount: number | null = null;
+  let hostSaved = false;
+  let hostUpdatedAt: string | null = null;
+  const errors: Record<string, string> = {};
+  if (dbConfigured) {
+    try {
+      approvedCount = (await listApprovedGuestbook()).length;
+    } catch (error) {
+      errors.approved =
+        error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
+    }
+    try {
+      const host = await getHostGuestbookMessage();
+      hostSaved = Boolean(host);
+      hostUpdatedAt = host?.updatedAt ?? null;
+    } catch (error) {
+      errors.host =
+        error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
+    }
+  }
+  return NextResponse.json(
+    {
+      ok: dbConfigured && Object.keys(errors).length === 0,
+      dbConfigured,
+      approvedCount,
+      hostSaved,
+      hostUpdatedAt,
+      ...(Object.keys(errors).length ? { errors } : {}),
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function POST(req: NextRequest) {

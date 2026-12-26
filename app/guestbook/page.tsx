@@ -28,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 function formatDate(iso: string): string {
   const date = new Date(iso.includes("T") ? iso : `${iso}T00:00:00`);
@@ -50,11 +52,11 @@ async function loadEntries(): Promise<GuestbookEntry[]> {
     host: true,
   };
   if (guestbookDbConfigured()) {
+    // Separate try/catch per query: one failing read must not nuke
+    // the other (previously Promise.all + one catch silently fell
+    // back to seeds for both approved messages and the host edit).
     try {
-      const [records, savedHost] = await Promise.all([
-        listApprovedGuestbook(),
-        getHostGuestbookMessage(),
-      ]);
+      const records = await listApprovedGuestbook();
       approved = records.map((record) => ({
         name: record.name,
         message: record.message,
@@ -62,6 +64,14 @@ async function loadEntries(): Promise<GuestbookEntry[]> {
         emoji: record.emoji ?? undefined,
         country: record.country ?? undefined,
       }));
+    } catch (error) {
+      console.error(
+        "guestbook wall: listApprovedGuestbook failed",
+        error instanceof Error ? `${error.name}: ${error.message}` : error
+      );
+    }
+    try {
+      const savedHost = await getHostGuestbookMessage();
       if (savedHost) {
         host = {
           name: savedHost.name,
@@ -72,8 +82,11 @@ async function loadEntries(): Promise<GuestbookEntry[]> {
           host: true,
         };
       }
-    } catch {
-      approved = [];
+    } catch (error) {
+      console.error(
+        "guestbook wall: getHostGuestbookMessage failed",
+        error instanceof Error ? `${error.name}: ${error.message}` : error
+      );
     }
   }
   const seeds = GUESTBOOK_ENTRIES.filter((entry) => !entry.host);
