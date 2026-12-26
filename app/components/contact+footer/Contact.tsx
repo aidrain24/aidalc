@@ -131,7 +131,7 @@ export default function Contact() {
         id="contact"
         className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
       >
-        <div className="glass-panel gradient-ring relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12 md:px-14 md:py-16">
+        <div className="glass-panel gradient-ring gradient-ring-animated contact-glow relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12 md:px-14 md:py-16">
           <div aria-hidden="true" className="aurora-blob pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.2),transparent_65%)]" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(227_211_190/0.14),transparent_65%)]" />
           <div className="relative">
@@ -148,14 +148,13 @@ export default function Contact() {
             Say hello
           </h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Thanks for stopping by. I&apos;m based in Taiwan — if
-            you&apos;d like to get in touch, send a message below and
-            I&apos;ll get back to you when I can. Prefer chat apps?{" "}
+            Thanks for stopping by. Send a message below, or reach me
+            through{" "}
             <Link
               href="/contactme"
               className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
             >
-              All my contact links are on one page
+              my contact links
             </Link>
             , or sign my{" "}
             <Link

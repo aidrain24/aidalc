@@ -29,7 +29,7 @@ export default function TimelineItem({
         aria-hidden="true"
         className={`absolute -left-8 top-8 z-10 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full border-2 sm:-left-14 ${
           current
-            ? "border-accent bg-accent shadow-glow"
+            ? "node-halo border-accent bg-accent shadow-glow"
             : "border-white/30 bg-ink"
         }`}
       >
@@ -37,7 +37,7 @@ export default function TimelineItem({
       </span>
 
       <article
-        className={`glass-panel rounded-[1.75rem] p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift sm:p-7 ${
+        className={`glass-panel fx-card rounded-[1.75rem] p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift sm:p-7 ${
           current ? "gradient-ring" : ""
         }`}
       >

@@ -19,35 +19,28 @@ export default function About() {
   const ref = useSectionInView("about", { threshold: 0.2 });
 
   return (
-    <section ref={ref} id="about" className="relative border-t border-white/5 py-20 sm:py-24 md:py-32">
+    <section ref={ref} id="about" className="relative border-t border-white/5 py-16 sm:py-20 md:py-24">
       <Title eyebrow="About" index="04">A little about me</Title>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-        <div className="glass-panel flex max-w-prose flex-col gap-5 break-words rounded-[1.75rem] p-6 text-base leading-relaxed text-white/85 sm:gap-6 sm:p-8 sm:text-lg md:text-xl md:leading-relaxed">
+        <div className="glass-panel fx-card flex max-w-prose flex-col gap-5 break-words rounded-[1.75rem] p-6 text-base leading-relaxed text-white/85 sm:gap-6 sm:p-8 sm:text-lg md:text-xl md:leading-relaxed">
           <AnimatedBody>
-            I&apos;m currently an RM / Technician at Orient Semiconductor
-            Electronics (OSE) in Taiwan. Previously, I worked as a Junior
-            Zoho Developer at The CRM Carpenters (Jan 2021 – Jun 2025),
-            where I assisted in designing and developing custom applications
-            using Zoho Creator, integrated Zoho CRM and other Zoho tools
-            with third-party applications, and created and optimized
-            workflows, automations, and reports to support day-to-day
-            business needs.
-            I also provided technical support and troubleshooting for Zoho
-            platform issues.
+            I&apos;m an RM / Technician at Orient Semiconductor
+            Electronics (OSE) in Taiwan. Before that, I was a Junior Zoho
+            Developer at The CRM Carpenters (2021–2025), building Creator
+            apps, CRM integrations, automations, and reports, and
+            supporting users on the Zoho platform.
           </AnimatedBody>
           <AnimatedBody>
-            My background is in computer science: I pursued a Bachelor of
-            Science in Computer Science and was recognized as Best in Program
-            Developer during my studies. Alongside Deluge, my web background
-            includes JavaScript, TypeScript, React, Next.js, and Node.js, and
-            I have also studied HTML, CSS, C++, C#, and Java.
+            I studied Computer Science and was recognized as Best in
+            Program Developer. Beyond Deluge, I work with JavaScript,
+            TypeScript, React, Next.js, and Node.js, and have studied
+            HTML, CSS, C++, C#, and Java.
           </AnimatedBody>
           <AnimatedBody>
-            I value collaboration and problem-solving, whether in technical
-            operations or software. This site is my personal portfolio — a
-            place to keep track of where I&apos;ve worked, what I&apos;ve
-            learned, and the tools I&apos;ve used along the way.
+            Whether in technical operations or software, I value clear
+            problem-solving and teamwork. This site is my personal record
+            of where I&apos;ve worked and what I&apos;ve learned.
           </AnimatedBody>
         </div>
 
@@ -55,9 +48,9 @@ export default function About() {
           {BACKGROUND.map((item) => (
             <div
               key={item.heading}
-              className="glass-panel group relative overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7"
+              className="glass-panel fx-card group relative overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7"
             >
-              <p aria-hidden="true" className="mb-4 h-1 w-10 rounded-full bg-gradient-to-r from-accent to-sand" />
+              <p aria-hidden="true" className="mb-4 h-1 w-10 origin-left rounded-full bg-gradient-to-r from-accent to-sand transition duration-500 group-hover:scale-x-[2.2]" />
               <h3 className="mb-3 text-lg font-bold">{item.heading}</h3>
               <AnimatedBody className="leading-relaxed text-white/80">
                 {item.body}

@@ -13,7 +13,7 @@ export default function Works() {
     <section
       ref={ref}
       id="work"
-      className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
+      className="relative border-t border-white/5 py-16 sm:py-20 md:py-24"
     >
       <Title eyebrow="Credentials" index="02">
         Certificates

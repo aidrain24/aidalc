@@ -655,6 +655,78 @@ body {
   animation: status-pulse 2.6s ease-out infinite;
 }
 
+
+/* --- Futuristic animation layer (transform/opacity only) --- */
+/* Pause continuous hero animations while hero is off-screen. */
+.fx-paused, .fx-paused * { animation-play-state: paused !important; }
+
+/* Portrait gentle float + glow breathing. */
+@keyframes portrait-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.portrait-float { animation: portrait-float 7s ease-in-out infinite; }
+@keyframes glow-breathe { 0%,100%{opacity:.55; transform:scale(1)} 50%{opacity:.95; transform:scale(1.06)} }
+.portrait-glow { animation: glow-breathe 6s ease-in-out infinite; }
+@keyframes orbit-dot { 0%,100%{opacity:.5} 50%{opacity:1} }
+.orbit-dot { animation: orbit-dot 3s ease-in-out infinite; }
+
+/* Scroll cue (desktop, tall viewports only). */
+@keyframes scroll-cue { 0%,100%{transform:translate(-50%,0);opacity:.55} 50%{transform:translate(-50%,7px);opacity:1} }
+.scroll-cue { display:none; }
+@media (min-width:1024px) and (min-height:861px) {
+  .scroll-cue { display:flex; animation: scroll-cue 2.4s ease-in-out infinite; }
+}
+
+/* Card shine sweep + border glow on hover (desktop pointers only). */
+.fx-card { position:relative; overflow:hidden; }
+.fx-card::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg, transparent 40%, rgb(255 255 255/.09) 50%, transparent 60%);
+  transform:translateX(-130%); transition:transform .8s cubic-bezier(.22,.61,.36,1);
+}
+@media (hover:hover) and (pointer:fine) {
+  .fx-card:hover::after { transform:translateX(130%); }
+  .fx-card:hover { border-color: rgb(147 197 200/.35); }
+}
+
+/* Animated gradient ring (slow hue travel via background-position). */
+.gradient-ring-animated::before {
+  background:linear-gradient(135deg, rgb(147 197 200/.65), rgb(255 255 255/.08) 35%, rgb(227 211 190/.55) 65%, rgb(147 197 200/.65));
+  background-size:220% 220%;
+  animation: ring-travel 9s ease-in-out infinite alternate;
+}
+@keyframes ring-travel { from{background-position:0% 50%} to{background-position:100% 50%} }
+
+/* Process connector energy flow. */
+.process-line {
+  background:linear-gradient(90deg, transparent, rgb(147 197 200/.55), rgb(227 211 190/.55), transparent);
+  background-size:200% 100%;
+  animation: line-flow 5s linear infinite;
+}
+@keyframes line-flow { from{background-position:200% 0} to{background-position:-200% 0} }
+
+/* Timeline current node halo. */
+@keyframes node-halo { 0%{box-shadow:0 0 0 0 rgb(147 197 200/.5)} 70%{box-shadow:0 0 0 10px rgb(147 197 200/0)} 100%{box-shadow:0 0 0 0 rgb(147 197 200/0)} }
+.node-halo { animation: node-halo 2.8s ease-out infinite; }
+
+/* Nav active pill glow pulse. */
+@keyframes nav-glow { 0%,100%{box-shadow:inset 0 0 0 1px rgb(147 197 200/.35), 0 0 0 rgb(147 197 200/0)} 50%{box-shadow:inset 0 0 0 1px rgb(147 197 200/.6), 0 0 16px rgb(147 197 200/.28)} }
+.nav-active-glow { animation: nav-glow 3.2s ease-in-out infinite; }
+
+/* Contact panel ambient glow pulse (opacity pseudo, cheap). */
+.contact-glow::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow: inset 0 0 60px rgb(147 197 200/.10), 0 0 42px rgb(147 197 200/.10);
+  animation: glow-breathe 7s ease-in-out infinite;
+}
+
+/* Section diamond slow spin. */
+@keyframes diamond-spin { from{transform:rotate(45deg)} to{transform:rotate(405deg)} }
+.diamond-spin { animation: diamond-spin 14s linear infinite; }
+
+@media (max-width:640px) {
+  .portrait-float { animation-duration: 9s; }
+  .fx-card::after { display:none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-shell::before,
   .home-shell::after,
@@ -666,9 +738,20 @@ body {
   .orbit-ring-reverse,
   .chip-float,
   .chip-float-late,
-  .status-dot {
+  .status-dot,
+  .portrait-float,
+  .portrait-glow,
+  .orbit-dot,
+  .scroll-cue,
+  .gradient-ring-animated::before,
+  .process-line,
+  .node-halo,
+  .nav-active-glow,
+  .contact-glow::after,
+  .diamond-spin {
     animation: none !important;
   }
+  .fx-card::after { display: none; }
   .btn-primary::after {
     display: none;
   }

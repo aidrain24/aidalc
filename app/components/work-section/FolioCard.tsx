@@ -26,7 +26,7 @@ export default function FolioCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }}
-      className={`group glass-panel relative flex flex-col overflow-hidden rounded-[1.75rem] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6 ${
+      className={`group glass-panel fx-card relative flex flex-col overflow-hidden rounded-[1.75rem] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6 ${
         featured ? "lg:col-span-2 lg:grid lg:grid-cols-12 lg:gap-8 lg:p-7" : ""
       }`}
     >
