@@ -49,7 +49,7 @@ export default function Header() {
 
   return (
     <header className="fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-[max(1.5rem,env(safe-area-inset-top))]">
-      <div className="gradient-ring flex items-center justify-between gap-3 rounded-full bg-ink/90 py-2 pl-5 pr-2.5 shadow-soft sm:pl-6 sm:pr-3">
+      <div className="nav-rainbow-ring flex items-center justify-between gap-3 rounded-full bg-ink/90 py-2 pl-5 pr-2.5 shadow-soft sm:pl-6 sm:pr-3">
         <Link
           href={pathname === "/" ? "#home" : "/"}
           aria-label="Aidrain Alcantara 坎塔拉 — home"

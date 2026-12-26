@@ -775,3 +775,64 @@ body {
     display: none;
   }
 }
+
+/* Navbar rainbow loading ring: a glowing conic-gradient border that
+   rotates around the pill like an orbit/loading spinner. */
+@property --nav-ring-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.nav-rainbow-ring {
+  position: relative;
+  isolation: isolate;
+}
+.nav-rainbow-ring::before,
+.nav-rainbow-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--nav-ring-angle),
+    #ff5f6d,
+    #ffc371,
+    #f9f871,
+    #7bf1a8,
+    #4cc9f0,
+    #7b61ff,
+    #ff5fbf,
+    #ff5f6d
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: nav-ring-spin 4s linear infinite;
+  z-index: 1;
+}
+.nav-rainbow-ring::after {
+  padding: 3px;
+  filter: blur(10px);
+  opacity: 0.75;
+  z-index: -1;
+}
+@keyframes nav-ring-spin {
+  to {
+    --nav-ring-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-rainbow-ring::before,
+  .nav-rainbow-ring::after {
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .nav-rainbow-ring::before,
+  .nav-rainbow-ring::after {
+    display: none;
+  }
+}
