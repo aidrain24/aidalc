@@ -85,7 +85,7 @@ export default function Header() {
                     aria-current={active ? "true" : undefined}
                     className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 py-2 transition hover:bg-white/[0.06] hover:text-white ${
                       active
-                        ? "bg-accent/15 font-semibold text-white shadow-[inset_0_0_0_1px_rgb(147_197_200/0.35)]"
+                        ? "nav-active-glow bg-accent/15 font-semibold text-white"
                         : ""
                     }`}
                   >
@@ -106,7 +106,7 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={link.label}
-              className="group flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-xl text-white/80 transition hover:border-white/10 hover:bg-white/[0.06] hover:text-accent"
+              className="group flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-xl text-white/80 transition duration-300 hover:-translate-y-0.5 hover:border-white/10 hover:bg-white/[0.06] hover:text-accent"
             >
               {link.image ? (
                 <Image src={link.image} alt="" width={24} height={24} className="opacity-80 brightness-0 invert transition group-hover:opacity-100" />

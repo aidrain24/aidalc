@@ -147,29 +147,51 @@ export default function Hero() {
       </div>
 
       <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ delay: 0.2, duration: 0.7, ease: EASE }}
-        className="relative mx-auto w-full max-w-[19rem] sm:max-w-sm lg:max-w-[26rem]"
+        className={`relative mx-auto w-full max-w-[19rem] px-3 py-3 sm:max-w-sm sm:px-5 sm:py-5 lg:max-w-[28rem] ${nameVisible ? "" : "fx-paused"}`}
       >
-        <div className="gradient-ring relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sand/90 via-sand/70 to-accent/40 shadow-soft">
-          <Image
-            src="/transparent-ade-min.png"
-            alt="Portrait of Aidrain Alcantara"
-            width={809}
-            height={969}
-            priority
-            sizes="(min-width: 1024px) 416px, (min-width: 640px) 384px, 76vw"
-            className="h-auto w-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/45 to-transparent"
-          />
+        {/* Aurora glow + orbital rings restored around the portrait. */}
+        <div aria-hidden="true" className="portrait-glow pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.28),rgb(227_211_190/0.12)_55%,transparent_72%)]" />
+        <div aria-hidden="true" className="orbit-ring pointer-events-none absolute inset-0 rounded-full border border-dashed border-accent/30">
+          <span className="orbit-dot absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-glow" />
+          <span className="orbit-dot absolute bottom-[12%] right-[6%] h-1.5 w-1.5 rounded-full bg-sand" />
+        </div>
+        <div aria-hidden="true" className="orbit-ring-reverse pointer-events-none absolute inset-3 rounded-full border border-white/10 sm:inset-4">
+          <span className="orbit-dot absolute right-[10%] top-[8%] h-1.5 w-1.5 rounded-full bg-sand shadow-glow" />
         </div>
 
+        <div className="portrait-float relative">
+          <div className="gradient-ring gradient-ring-animated relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sand/90 via-sand/70 to-accent/40 shadow-soft">
+            <Image
+              src="/transparent-ade-min.png"
+              alt="Portrait of Aidrain Alcantara"
+              width={809}
+              height={969}
+              priority
+              sizes="(min-width: 1024px) 416px, (min-width: 640px) 384px, 76vw"
+              className="h-auto w-full object-cover"
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/45 to-transparent" />
+          </div>
+
+          {/* Floating fact chips (role/skills only — no clock). */}
+          <div className="chip-float absolute -left-1 top-8 flex items-center gap-2 rounded-full border border-white/15 bg-ink/85 px-3.5 py-2 text-[13px] font-semibold text-white shadow-soft sm:-left-4">
+            <span aria-hidden="true" className="status-dot h-2 w-2 rounded-full bg-accent" />
+            RM / Technician · OSE
+          </div>
+          <div className="chip-float-late absolute -right-1 bottom-10 rounded-full border border-white/15 bg-ink/85 px-3.5 py-2 text-[13px] font-semibold text-white shadow-soft sm:-right-4">
+            Deluge · JavaScript · TypeScript
+          </div>
+        </div>
       </motion.div>
 
+      {/* Scroll cue: desktop tall screens only (CSS-gated). */}
+      <a href="#skills" aria-label="Scroll to skills" className="scroll-cue absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-1 text-accent/80 transition hover:text-accent">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.28em]">Scroll</span>
+        <Icon icon="lucide:chevron-down" aria-hidden="true" className="text-xl" />
+      </a>
     </section>
   );
 }

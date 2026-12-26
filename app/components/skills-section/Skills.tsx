@@ -48,12 +48,12 @@ export default function Skills({
               delay: reduceMotion ? 0 : (index % 4) * 0.07,
               ease: EASE,
             }}
-            className="group glass-panel relative flex flex-col rounded-[1.75rem] p-6"
+            className="group glass-panel fx-card relative flex flex-col rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
           >
             <div className="relative mb-5">
               <span
                 aria-hidden="true"
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-2xl text-accent shadow-glow transition duration-300 group-hover:scale-105"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-2xl text-accent shadow-glow transition duration-300 group-hover:-rotate-6 group-hover:scale-110"
               >
                 <Icon icon={skill.icon} />
               </span>
@@ -95,7 +95,7 @@ export default function Skills({
         <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           <span
             aria-hidden="true"
-            className="absolute left-0 right-0 top-10 hidden h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent lg:block"
+            className="process-line absolute left-0 right-0 top-10 hidden h-px lg:block"
           />
           {PROCESS_STEPS.map((step, index) => (
             <motion.li
@@ -108,7 +108,7 @@ export default function Skills({
                 delay: reduceMotion ? 0 : index * 0.08,
                 ease: EASE,
               }}
-              className="glass-panel relative rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+              className="glass-panel fx-card relative rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
             >
               <p
                 aria-hidden="true"

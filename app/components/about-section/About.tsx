@@ -23,7 +23,7 @@ export default function About() {
       <Title eyebrow="About" index="04">A little about me</Title>
 
       <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-        <div className="glass-panel flex max-w-prose flex-col gap-5 break-words rounded-[1.75rem] p-6 text-base leading-relaxed text-white/85 sm:gap-6 sm:p-8 sm:text-lg md:text-xl md:leading-relaxed">
+        <div className="glass-panel fx-card flex max-w-prose flex-col gap-5 break-words rounded-[1.75rem] p-6 text-base leading-relaxed text-white/85 sm:gap-6 sm:p-8 sm:text-lg md:text-xl md:leading-relaxed">
           <AnimatedBody>
             I&apos;m an RM / Technician at Orient Semiconductor
             Electronics (OSE) in Taiwan. Before that, I was a Junior Zoho
@@ -48,9 +48,9 @@ export default function About() {
           {BACKGROUND.map((item) => (
             <div
               key={item.heading}
-              className="glass-panel group relative overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7"
+              className="glass-panel fx-card group relative overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7"
             >
-              <p aria-hidden="true" className="mb-4 h-1 w-10 rounded-full bg-gradient-to-r from-accent to-sand" />
+              <p aria-hidden="true" className="mb-4 h-1 w-10 origin-left rounded-full bg-gradient-to-r from-accent to-sand transition duration-500 group-hover:scale-x-[2.2]" />
               <h3 className="mb-3 text-lg font-bold">{item.heading}</h3>
               <AnimatedBody className="leading-relaxed text-white/80">
                 {item.body}
