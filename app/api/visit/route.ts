@@ -18,8 +18,29 @@ function clean(value: unknown, max = 80): string {
   return typeof value === "string" ? value.slice(0, max).trim() : "";
 }
 
-/** Diagnostic: reports configuration status only, never secrets. */
-export async function GET() {
+let lastTestAt = 0;
+
+/** Diagnostic: reports configuration status only, never secrets.
+ *  ?test=1 sends one test Telegram message (rate-limited to 1/minute). */
+export async function GET(req: NextRequest) {
+  if (req.nextUrl.searchParams.get("test") === "1") {
+    const now = Date.now();
+    if (now - lastTestAt < 60_000) {
+      return NextResponse.json({ ok: false, status: "test_rate_limited" });
+    }
+    lastTestAt = now;
+    if (!telegramConfigured()) {
+      return NextResponse.json({ ok: false, status: "not_configured" });
+    }
+    const sent = await sendTelegramMessage(
+      "✅ <b>Test alert from aidra.in</b>\nYour Telegram visitor notifications are working."
+    );
+    return NextResponse.json({
+      ok: sent,
+      status: sent ? "test_sent" : "telegram_error",
+      telegramConfigured: true,
+    });
+  }
   return NextResponse.json({
     ok: true,
     telegramConfigured: telegramConfigured(),
