@@ -53,11 +53,14 @@ Aidrain that a message is waiting, with a button/link to the private
 `/dashboard`, where he signs in with the dashboard password and taps
 **Approve** or **Reject**. Approved messages appear on the wall
 immediately (no deploy). The dashboard Guestbook panel has Pending /
-Approved / Rejected tabs (with counts): approved messages can be
+Approved / Hidden / Rejected tabs (with counts): an approved message
+can be **hidden** (🙈 Hide — off the public wall immediately but kept
+in the database, ready to 👁 Show again from the Hidden tab) or
 removed from the wall, rejected ones can be approved instead, and any
 database message can be **deleted forever** (hard delete, with a
 confirm step). The host welcome note and first approved message are
-static seeds in code, so they cannot be deleted from the dashboard. Spam guards: honeypot, bot filter, 2 messages
+static seeds in code, so they cannot be hidden or deleted from the
+dashboard. Spam guards: honeypot, bot filter, 2 messages
 per 10 minutes per IP. The visitor sees their own message locally as
 a "Pending approval" card (localStorage) in the meantime. The host
 welcome note and the first approved message are static seeds in

@@ -9,6 +9,7 @@ import {
   guestbookCounts,
   guestbookDbConfigured,
   listApprovedGuestbook,
+  listHiddenGuestbook,
   listPendingGuestbook,
   listRejectedGuestbook,
 } from "@/app/lib/guestbookDb";
@@ -29,7 +30,7 @@ const SETUP_STEPS = [
   "Vercel → aidalc project → Storage tab → Create Database → Neon (Postgres), free plan.",
   "Connect it to the aidalc project (all environments). Vercel adds DATABASE_URL automatically — you do not type any secret.",
   "Redeploy the site (Deployments → ⋯ → Redeploy), then refresh this dashboard.",
-  "New guestbook messages will appear here for Approve / Reject / Delete, and Telegram will send you the dashboard link each time.",
+  "New guestbook messages will appear here for Approve / Hide / Reject / Delete, and Telegram will send you the dashboard link each time.",
 ];
 
 function unauthorized() {
@@ -54,17 +55,19 @@ export async function GET(req: NextRequest) {
         setupSteps: SETUP_STEPS,
         pending: [],
         approved: [],
+        hidden: [],
         rejected: [],
-        counts: { pending: 0, approved: 0, rejected: 0 },
+        counts: { pending: 0, approved: 0, hidden: 0, rejected: 0 },
       },
       { headers: HEADERS }
     );
   }
 
   try {
-    const [pending, approved, rejected, counts] = await Promise.all([
+    const [pending, approved, hidden, rejected, counts] = await Promise.all([
       listPendingGuestbook(),
       listApprovedGuestbook(50),
+      listHiddenGuestbook(50),
       listRejectedGuestbook(50),
       guestbookCounts(),
     ]);
@@ -75,6 +78,7 @@ export async function GET(req: NextRequest) {
         setupSteps: [],
         pending,
         approved,
+        hidden,
         rejected,
         counts,
       },
@@ -107,7 +111,11 @@ export async function POST(req: NextRequest) {
   if (
     !id ||
     id.length > 100 ||
-    (action !== "approve" && action !== "reject" && action !== "delete")
+    (action !== "approve" &&
+      action !== "reject" &&
+      action !== "hide" &&
+      action !== "show" &&
+      action !== "delete")
   ) {
     return NextResponse.json(
       { ok: false, error: "invalid_request" },
@@ -131,10 +139,16 @@ export async function POST(req: NextRequest) {
       );
     }
     // "reject" on a pending entry rejects it; on an approved entry it
-    // removes it from the public wall. Both are the same status change.
+    // removes it from the public wall. "hide" takes an approved entry
+    // off the wall but keeps it in the database; "show" (and
+    // "approve") puts an entry back on the wall as approved.
     const record = await decideGuestbook(
       id,
-      action === "approve" ? "approved" : "rejected"
+      action === "approve" || action === "show"
+        ? "approved"
+        : action === "hide"
+          ? "hidden"
+          : "rejected"
     );
     if (!record) {
       return NextResponse.json(

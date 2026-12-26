@@ -51,7 +51,7 @@ type GuestbookRecord = {
   message: string;
   emoji: string | null;
   country: string | null;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "hidden" | "rejected";
   createdAt: string;
   decidedAt: string | null;
 };
@@ -62,8 +62,9 @@ type GuestbookData = {
   setupSteps: string[];
   pending: GuestbookRecord[];
   approved: GuestbookRecord[];
+  hidden: GuestbookRecord[];
   rejected: GuestbookRecord[];
-  counts: { pending: number; approved: number; rejected: number };
+  counts: { pending: number; approved: number; hidden: number; rejected: number };
 };
 
 const QUICK_LINKS = [
@@ -223,7 +224,7 @@ function GuestbookPanel() {
   const [error, setError] = useState<string | null>(null);
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"pending" | "approved" | "rejected">("pending");
+  const [tab, setTab] = useState<"pending" | "approved" | "hidden" | "rejected">("pending");
 
   const load = useCallback(async () => {
     try {
@@ -244,7 +245,10 @@ function GuestbookPanel() {
     void load();
   }, [load]);
 
-  const act = async (id: string, action: "approve" | "reject" | "delete") => {
+  const act = async (
+    id: string,
+    action: "approve" | "reject" | "hide" | "show" | "delete"
+  ) => {
     setWorkingId(id);
     try {
       const res = await fetch("/api/dashboard/guestbook", {
@@ -267,13 +271,14 @@ function GuestbookPanel() {
   };
 
   const tabs: Array<{
-    id: "pending" | "approved" | "rejected";
+    id: "pending" | "approved" | "hidden" | "rejected";
     label: string;
     count: number;
   }> = guestbook
     ? [
         { id: "pending", label: "Pending", count: guestbook.counts.pending },
         { id: "approved", label: "Approved", count: guestbook.counts.approved },
+        { id: "hidden", label: "Hidden", count: guestbook.counts.hidden },
         { id: "rejected", label: "Rejected", count: guestbook.counts.rejected },
       ]
     : [];
@@ -282,8 +287,10 @@ function GuestbookPanel() {
     tab === "pending"
       ? "Nothing waiting. New messages will appear here, and Telegram will notify you with a link to this dashboard."
       : tab === "approved"
-        ? "No database-approved messages yet. (The host welcome and first message on the wall are built-in and cannot be deleted here.)"
-        : "No rejected messages.";
+        ? "No database-approved messages yet. (The host welcome and first message on the wall are built-in and cannot be hidden or deleted here.)"
+        : tab === "hidden"
+          ? "No hidden messages. Hiding an approved message takes it off the wall but keeps it here, ready to show again."
+          : "No rejected messages.";
 
   return (
     <Panel title="Guestbook approvals" eyebrow="📖 Guestbook">
@@ -303,7 +310,7 @@ function GuestbookPanel() {
         <div>
           <p className="text-sm leading-relaxed text-white/75">
             Database not connected yet. Guestbook messages still arrive on
-            Telegram, but Approve / Reject / Delete here needs a free Neon
+            Telegram, but Approve / Hide / Reject / Delete here needs a free Neon
             Postgres database. One step at a time:
           </p>
           <ol className="mt-4 flex list-decimal flex-col gap-2.5 pl-5 text-sm leading-relaxed text-white/80">
@@ -406,13 +413,33 @@ function GuestbookPanel() {
                       </>
                     ) : null}
                     {entry.status === "approved" ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => void act(entry.id, "hide")}
+                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-accent/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                        >
+                          🙈 Hide
+                        </button>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => void act(entry.id, "reject")}
+                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                      >
+                          Remove from wall
+                        </button>
+                      </>
+                    ) : null}
+                    {entry.status === "hidden" ? (
                       <button
                         type="button"
                         disabled={workingId === entry.id}
-                        onClick={() => void act(entry.id, "reject")}
-                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                        onClick={() => void act(entry.id, "show")}
+                        className="btn-primary flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
                       >
-                        Remove from wall
+                        👁 Show again
                       </button>
                     ) : null}
                     {entry.status === "rejected" ? (
@@ -470,7 +497,7 @@ function GuestbookPanel() {
           <p className="mt-4 text-xs text-white/50">
             The host welcome note and the first guestbook message are
             built into the site, so they do not appear here and cannot be
-            deleted from the dashboard.
+            hidden or deleted from the dashboard.
           </p>
         </div>
       ) : null}

@@ -18,7 +18,7 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
  * parameters), so visitor text can never become SQL.
  */
 
-export type GuestbookStatus = "pending" | "approved" | "rejected";
+export type GuestbookStatus = "pending" | "approved" | "hidden" | "rejected";
 
 export type GuestbookRecord = {
   id: string;
@@ -29,7 +29,7 @@ export type GuestbookRecord = {
   status: GuestbookStatus;
   /** ISO timestamp */
   createdAt: string;
-  /** ISO timestamp, set when Aidrain approves/rejects/removes */
+  /** ISO timestamp, set when Aidrain approves/rejects/hides/shows/removes */
   decidedAt: string | null;
 };
 
@@ -71,10 +71,28 @@ async function ensureTable(): Promise<void> {
           emoji TEXT,
           country TEXT,
           status TEXT NOT NULL DEFAULT 'pending'
-            CHECK (status IN ('pending', 'approved', 'rejected')),
+            CHECK (status IN ('pending', 'approved', 'hidden', 'rejected')),
           created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           decided_at TIMESTAMPTZ
         )
+      `;
+      // Tables created before the 'hidden' status existed have a CHECK
+      // constraint without it; widen it in place (idempotent).
+      await sql()`
+        DO $$
+        BEGIN
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint
+            WHERE conname = 'guestbook_entries_status_check'
+              AND pg_get_constraintdef(oid) LIKE '%hidden%'
+          ) THEN
+            ALTER TABLE guestbook_entries
+              DROP CONSTRAINT IF EXISTS guestbook_entries_status_check;
+            ALTER TABLE guestbook_entries
+              ADD CONSTRAINT guestbook_entries_status_check
+              CHECK (status IN ('pending', 'approved', 'hidden', 'rejected'));
+          END IF;
+        END $$
       `;
       await sql()`
         CREATE INDEX IF NOT EXISTS guestbook_entries_status_created_idx
@@ -159,12 +177,15 @@ export async function listPendingGuestbook(
 }
 
 /**
- * Approve, reject, or remove (status 'rejected' on an approved entry).
- * Returns the updated record, or null when the id does not exist.
+ * Approve, reject, hide, show again, or remove (status 'rejected' on
+ * an approved entry). 'hidden' takes an approved message off the
+ * public wall while keeping it in the database; showing it again is
+ * status 'approved'. Returns the updated record, or null when the id
+ * does not exist.
  */
 export async function decideGuestbook(
   id: string,
-  status: "approved" | "rejected"
+  status: "approved" | "hidden" | "rejected"
 ): Promise<GuestbookRecord | null> {
   await ensureTable();
   const rows = (await sql()`
@@ -178,6 +199,11 @@ export async function decideGuestbook(
 
 export function listRejectedGuestbook(limit = 50): Promise<GuestbookRecord[]> {
   return listByStatus("rejected", limit);
+}
+
+/** Hidden: was approved, taken off the wall but kept in the database. */
+export function listHiddenGuestbook(limit = 50): Promise<GuestbookRecord[]> {
+  return listByStatus("hidden", limit);
 }
 
 /** Hard delete. Returns true when a row was actually removed. */
@@ -203,6 +229,7 @@ export async function guestbookCounts(): Promise<
   const counts: Record<GuestbookStatus, number> = {
     pending: 0,
     approved: 0,
+    hidden: 0,
     rejected: 0,
   };
   for (const row of rows) counts[row.status] = row.count;
