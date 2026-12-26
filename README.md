@@ -165,3 +165,5 @@ as a visit).
   contact breakdown, register a GA4 custom dimension (Admin →
   Custom definitions → event scope, parameter `method`); the
   dashboard picks it up automatically once data flows.
+
+<!-- dashboard redeploy -->
