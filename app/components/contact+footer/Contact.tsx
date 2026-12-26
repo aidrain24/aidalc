@@ -157,6 +157,13 @@ export default function Contact() {
             >
               All my contact links are on one page
             </Link>
+            , or sign my{" "}
+            <Link
+              href="/guestbook"
+              className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
+            >
+              guestbook 📖
+            </Link>
             .
           </p>
 
