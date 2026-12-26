@@ -37,6 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "#experience", label: "Experience", section: "experience" },
   { href: "#about", label: "About", section: "about" },
   { href: "#contact", label: "Contact", section: "contact" },
+  { href: "/play", label: "Play 🎮", section: "play" },
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [

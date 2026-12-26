@@ -51,7 +51,7 @@ export default function Header() {
     <header className="fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-40 w-[min(92%,1200px)] -translate-x-1/2 sm:top-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="gradient-ring flex items-center justify-between gap-3 rounded-full bg-ink/90 py-2 pl-5 pr-2.5 shadow-soft sm:pl-6 sm:pr-3">
         <Link
-          href="#home"
+          href={pathname === "/" ? "#home" : "/"}
           aria-label="Aidrain Alcantara 坎塔拉 — home"
           className="flex min-h-11 min-w-0 items-center gap-2.5 sm:gap-3"
         >
@@ -70,11 +70,18 @@ export default function Header() {
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-5 text-[15px] text-white/75 xl:gap-8">
             {NAV_ITEMS.map((item) => {
-              const active = sectionInView === item.section;
+              const active =
+                item.section === "play"
+                  ? pathname === "/play"
+                  : pathname === "/" && sectionInView === item.section;
+              const href =
+                item.href.startsWith("#") && pathname !== "/"
+                  ? `/${item.href}`
+                  : item.href;
               return (
                 <li key={item.section}>
                   <Link
-                    href={item.href}
+                    href={href}
                     aria-current={active ? "true" : undefined}
                     className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 py-2 transition hover:bg-white/[0.06] hover:text-white ${
                       active
