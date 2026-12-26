@@ -109,9 +109,16 @@ async function ensureTable(): Promise<void> {
         )
       `;
     })().catch((error) => {
-      // Let the next request retry instead of caching the failure.
-      tableReady = null;
-      throw error;
+      // Best-effort DDL: if the tables already exist (the normal
+      // production case), a DDL hiccup — e.g. concurrent cold starts
+      // racing CREATE TABLE/INDEX — must not break reads/writes.
+      // Log and proceed; the actual query below will surface any
+      // real connection/permission problem. Keep tableReady resolved
+      // so we don't re-run DDL on every request in this instance.
+      console.error(
+        "guestbookDb: ensureTable DDL failed, continuing",
+        error instanceof Error ? `${error.name}: ${error.message}` : error
+      );
     });
   }
   return tableReady;
