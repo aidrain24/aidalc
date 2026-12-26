@@ -36,7 +36,7 @@ export default function BackToTop() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
-          className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-ink/80 text-xl text-white shadow-glow backdrop-blur-lg transition hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:right-6"
+          className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-accent/30 bg-ink/90 text-xl text-white shadow-glow transition hover:-translate-y-0.5 hover:border-accent hover:text-accent sm:right-6"
           style={{
             marginBottom: "env(safe-area-inset-bottom)",
             marginRight: "env(safe-area-inset-right)",

@@ -32,7 +32,7 @@ export default function FolioCard({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl opacity-0 transition duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute -left-20 -top-20 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.16),transparent_65%)] opacity-0 transition duration-500 group-hover:opacity-100"
       />
       <div
         className={`relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] ${
@@ -52,7 +52,7 @@ export default function FolioCard({
         />
         <span
           aria-hidden="true"
-          className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sand backdrop-blur"
+          className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink/75 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sand"
         >
           Certificate
         </span>

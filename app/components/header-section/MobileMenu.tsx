@@ -18,7 +18,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="gradient-ring mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-ink/90 p-4 shadow-soft backdrop-blur-lg sm:p-5 lg:hidden"
+      className="gradient-ring mt-3 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-ink/95 p-4 shadow-soft sm:p-5 lg:hidden"
     >
       <nav aria-label="Primary">
         <ul className="flex flex-col">

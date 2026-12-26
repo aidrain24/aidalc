@@ -53,13 +53,13 @@ export default function Hero() {
       {/* Decorative aurora glow behind the copy column. */}
       <div
         aria-hidden="true"
-        className="aurora-blob pointer-events-none absolute -left-32 top-24 -z-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl"
+        className="aurora-blob pointer-events-none absolute -left-32 top-24 -z-10 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.16),transparent_65%)]"
       />
 
       <div className="min-w-0">
         <motion.p
           {...fadeUp(0)}
-          className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-2 pl-3.5 pr-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/80 backdrop-blur sm:text-[13px]"
+          className="mb-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-ink/50 py-2 pl-3.5 pr-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-[13px]"
         >
           <span aria-hidden="true" className="status-dot h-2 w-2 shrink-0 rounded-full bg-accent" />
           <span className="truncate">Taiwan · UTC+8 — personal portfolio</span>
@@ -148,7 +148,7 @@ export default function Hero() {
           </a>
           <a
             href="#about"
-            className="flex min-h-12 items-center justify-center rounded-full border border-white/25 bg-white/[0.03] px-7 py-3.5 text-center font-semibold text-white backdrop-blur transition hover:border-accent/70 hover:text-accent"
+            className="flex min-h-12 items-center justify-center rounded-full border border-white/25 bg-ink/40 px-7 py-3.5 text-center font-semibold text-white transition hover:border-accent/70 hover:text-accent"
           >
             About me
           </a>
@@ -183,7 +183,7 @@ export default function Hero() {
         {/* Orbital rings + glow behind the portrait frame. */}
         <div
           aria-hidden="true"
-          className="aurora-blob pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[115%] w-[115%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.22),transparent_65%)] blur-2xl"
+          className="aurora-blob pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[115%] w-[115%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.22),transparent_65%)]"
         />
         <div
           aria-hidden="true"
