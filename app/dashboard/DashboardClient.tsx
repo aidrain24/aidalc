@@ -784,8 +784,7 @@ function GuestbookPanel() {
           )}
           <p className="mt-4 text-xs text-white/50">
             Left column hides/unhides approved messages; right side approves,
-            rejects, or deletes. The first guestbook message is built into
-            the site, so it does not appear in this table.
+            rejects, or deletes.
           </p>
         </div>
       ) : null}

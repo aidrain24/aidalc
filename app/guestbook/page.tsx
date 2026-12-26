@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  GUESTBOOK_ENTRIES,
-  HOST_GUESTBOOK_DATE,
-  HOST_GUESTBOOK_MESSAGE,
-  type GuestbookEntry,
-} from "@/app/data/guestbook";
+import type { GuestbookEntry } from "@/app/data/guestbook";
 import {
   getHostGuestbookMessage,
   guestbookDbConfigured,
@@ -40,17 +35,10 @@ function formatDate(iso: string): string {
 }
 
 async function loadEntries(): Promise<GuestbookEntry[]> {
-  // Host welcome is pinned first: the version Aidrain saved in the
-  // dashboard when the database is connected, otherwise the static
-  // seed. Database-approved messages merge with the static first
-  // message, newest first. If the database is not connected or
-  // errors, the wall simply shows the seeds.
+  // No static messages: host welcome (saved in dashboard) pinned
+  // first, then database-approved messages newest first.
   let approved: GuestbookEntry[] = [];
-  let host: GuestbookEntry = {
-    ...HOST_GUESTBOOK_MESSAGE,
-    date: HOST_GUESTBOOK_DATE,
-    host: true,
-  };
+  let host: GuestbookEntry | null = null;
   if (guestbookDbConfigured()) {
     // Separate try/catch per query: one failing read must not nuke
     // the other (previously Promise.all + one catch silently fell
@@ -89,11 +77,8 @@ async function loadEntries(): Promise<GuestbookEntry[]> {
       );
     }
   }
-  const seeds = GUESTBOOK_ENTRIES.filter((entry) => !entry.host);
-  const rest = [...approved, ...seeds].sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
-  return [host, ...rest];
+  const rest = [...approved].sort((a, b) => b.date.localeCompare(a.date));
+  return host ? [host, ...rest] : rest;
 }
 
 export default async function GuestbookPage() {
