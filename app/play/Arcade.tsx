@@ -172,8 +172,8 @@ export default function Arcade() {
     }
 
     wasDrawerOpenRef.current = true;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // No body scroll lock: toggling overflow hides the scrollbar and
+    // makes the fixed navbar/background flicker on mobile.
     closeButtonRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -182,7 +182,6 @@ export default function Arcade() {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [drawerOpen]);
@@ -319,7 +318,7 @@ export default function Arcade() {
           aria-label="Close games menu"
           tabIndex={drawerOpen ? 0 : -1}
           onClick={() => setDrawerOpen(false)}
-          className={`absolute inset-0 h-full w-full cursor-default bg-black/65 transition-opacity duration-300 motion-reduce:transition-none ${
+          className={`absolute inset-0 h-full w-full cursor-default bg-black/65 ${
             drawerOpen ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -330,7 +329,7 @@ export default function Arcade() {
           aria-modal="true"
           aria-label="Choose a game"
           onKeyDown={trapDrawerFocus}
-          className={`absolute inset-y-0 left-0 flex w-[min(84vw,20rem)] flex-col rounded-tr-3xl border-r border-t border-white/10 bg-[#17121f] p-3 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`absolute inset-y-0 left-0 flex w-[min(84vw,20rem)] flex-col rounded-tr-3xl border-r border-t border-white/10 bg-[#17121f] p-3 shadow-2xl transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
