@@ -108,10 +108,16 @@ export default function Contact() {
       });
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
+        emailSent?: boolean;
       } | null;
       if (!res.ok || !data?.ok) throw new Error("send_failed");
       trackEvent("contact_message_sent");
-      toast.success("Message sent — thank you!", TOAST_OPTIONS);
+      toast.success(
+        data.emailSent
+          ? "Message sent — check your email for confirmation!"
+          : "Message sent — thank you!",
+        TOAST_OPTIONS,
+      );
       reset();
       window.setTimeout(() => setFormOpen(false), 1200);
     } catch {
