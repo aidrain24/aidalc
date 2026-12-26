@@ -35,6 +35,16 @@ export default function GuestbookForm() {
     }
   }, []);
 
+  function removePending(index: number) {
+    const next = pending.filter((_, i) => i !== index);
+    setPending(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (sending) return;
@@ -207,13 +217,21 @@ export default function GuestbookForm() {
                   Pending approval
                 </span>
                 <span className="text-xs text-white/50">{entry.date}</span>
+                <button
+                  type="button"
+                  onClick={() => removePending(index)}
+                  aria-label={`Remove pending preview from ${entry.name}`}
+                  className="ml-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-lg text-white/70 transition hover:border-accent/50 hover:text-accent"
+                >
+                  ×
+                </button>
               </div>
               <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
                 {entry.message}
               </p>
               <p className="mt-2 text-xs text-white/45">
-                Only you can see this preview on this device until it is
-                approved.
+                Only you can see this preview on this device. Tap × to
+                remove it — the real message is managed in the dashboard.
               </p>
             </article>
           ))}
