@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 /**
  * In-memory dedupe: hashed IP -> last alert time. Serverless instances
  * don't share memory, so this is a best-effort throttle on top of the
- * client-side 30-minute session flag. Raw IPs are never stored or logged.
+ * client-side 5-minute session flag. Raw IPs are never stored or logged.
  */
 const recentAlerts = new Map<string, number>();
-const DEDUPE_MS = 30 * 60 * 1000;
+const DEDUPE_MS = 5 * 60 * 1000;
 
 function clean(value: unknown, max = 80): string {
   return typeof value === "string" ? value.slice(0, max).trim() : "";

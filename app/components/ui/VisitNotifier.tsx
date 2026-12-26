@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const SESSION_KEY = "aidra-visit-notified";
-const SESSION_MS = 30 * 60 * 1000;
+const SESSION_MS = 5 * 60 * 1000;
 
 function deviceClass(): string {
   const w = window.innerWidth;
@@ -15,7 +15,7 @@ function deviceClass(): string {
 }
 
 /**
- * Sends one privacy-light beacon per 30-minute session so the server can
+ * Sends one privacy-light beacon per 5-minute session so the server can
  * post a Telegram visitor alert. No fingerprinting; referrer hostname only.
  * The server decides whether Telegram is configured — this is a no-op
  * visually either way.
