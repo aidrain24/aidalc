@@ -6,9 +6,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { NAV_ITEMS, SOCIAL_LINKS } from "@/app/data/site";
 import { useView } from "@/contexts/ViewContext";
+import { usePathname } from "next/navigation";
 
 export default function MobileMenu({ onClose }: { onClose: () => void }) {
   const { sectionInView } = useView();
+  const pathname = usePathname();
   const reduceMotion = useReducedMotion();
 
   return (
@@ -23,11 +25,18 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       <nav aria-label="Primary">
         <ul className="flex flex-col">
           {NAV_ITEMS.map((item) => {
-            const active = sectionInView === item.section;
+            const active =
+              item.section === "play"
+                ? pathname === "/play"
+                : pathname === "/" && sectionInView === item.section;
+            const href =
+              item.href.startsWith("#") && pathname !== "/"
+                ? `/${item.href}`
+                : item.href;
             return (
               <li key={item.section}>
                 <Link
-                  href={item.href}
+                  href={href}
                   onClick={onClose}
                   aria-current={active ? "true" : undefined}
                   className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-lg transition hover:bg-white/[0.06] ${
