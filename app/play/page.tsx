@@ -29,7 +29,7 @@ export default function PlayPage() {
         <span className="home-bg__sweep" />
       </div>
 
-      <section className="relative mx-auto w-full max-w-[1180px] pb-4 pt-[5.75rem] sm:pt-24 lg:pt-[6.5rem]">
+      <section className="relative mx-auto w-full max-w-[1180px] pb-4 pt-[7rem] sm:pt-28 lg:pt-[7.5rem]">
         <div className="flex min-h-11 items-center justify-between gap-3">
           <div className="flex min-w-0 items-baseline gap-3">
             <p className="hidden shrink-0 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent sm:block">

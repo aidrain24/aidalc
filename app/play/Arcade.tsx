@@ -310,7 +310,7 @@ export default function Arcade() {
       {/* Mobile slide-in games drawer */}
       <div
         aria-hidden={!drawerOpen}
-        className={`fixed inset-0 z-[60] lg:hidden ${
+        className={`fixed inset-x-0 bottom-0 top-[calc(max(1rem,env(safe-area-inset-top))+5.25rem)] z-30 lg:hidden ${
           drawerOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
@@ -330,7 +330,7 @@ export default function Arcade() {
           aria-modal="true"
           aria-label="Choose a game"
           onKeyDown={trapDrawerFocus}
-          className={`absolute inset-y-0 left-0 flex w-[min(84vw,20rem)] flex-col border-r border-white/10 bg-[#17121f] p-3 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`absolute inset-y-0 left-0 flex w-[min(84vw,20rem)] flex-col rounded-tr-3xl border-r border-t border-white/10 bg-[#17121f] p-3 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
