@@ -11,7 +11,7 @@ Live site: [www.aidra.in](https://www.aidra.in)
 - Next.js 14 (App Router) and React 18
 - TypeScript and Tailwind CSS
 - Framer Motion for subtle reveal animations
-- React Hook Form and EmailJS for the contact form
+- React Hook Form for the contact form (delivered to Telegram)
 - Deployed on Vercel (with Vercel Analytics and Speed Insights)
 
 ## Getting started
@@ -27,13 +27,17 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ## Environment variables
 
-The contact form sends through EmailJS. Create a `.env.local` file (never
-commit it) with:
+The homepage contact form delivers messages to Aidrain's Telegram bot
+(@aidalc_bot) through `app/api/contact/route.ts` — no EmailJS keys needed.
+It reuses the server-side `TELEGRAM_BOT_TOKEN` from the analytics setup
+below (see "Analytics (GA4) + Telegram visitor alerts"); without it the
+form returns a friendly error. Spam guards: hidden honeypot field, bot
+user-agent filter, and a per-IP rate limit (3 messages per 10 minutes).
+
+For local development, create a `.env.local` file (never commit it) with:
 
 ```bash
-NEXT_PUBLIC_SERVICE_ID=
-NEXT_PUBLIC_TEMPLATE_ID=
-NEXT_PUBLIC_PUBLIC_KEY=
+TELEGRAM_BOT_TOKEN=
 NEXT_PUBLIC_CRISP_WEBSITE_ID=
 ```
 
@@ -92,7 +96,7 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
 | Variable | Secret? | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No (public `G-...` ID) | Optional override; aidra.in measurement ID is the default in code |
-| `TELEGRAM_BOT_TOKEN` | **Yes** | Bot that sends visitor alerts + monthly report |
+| `TELEGRAM_BOT_TOKEN` | **Yes** | Bot that sends visitor alerts, contact-form messages + monthly report |
 | `TELEGRAM_CHAT_ID` | No | Optional override; Aidrain chat ID is the default in code |
 | `GA4_PROPERTY_ID` | No | Numeric GA4 property ID for the monthly report (defaults to the aidra.in property in code) |
 | `GA4_SERVICE_ACCOUNT_JSON` | **Yes** | Google service-account key JSON used to read GA4 data |

@@ -1,20 +1,22 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { syne } from "@/app/fonts";
 import { useSectionInView } from "@/app/hooks/useSectionInView";
+import { trackEvent } from "@/app/lib/track";
 
 type ContactFormValues = {
   userName: string;
   userEmail: string;
   userMessage: string;
+  // Honeypot: hidden from real visitors, bots tend to fill it.
+  website: string;
 };
 
 const TOAST_OPTIONS = {
@@ -82,7 +84,6 @@ export default function Contact() {
   const reduceMotion = useReducedMotion();
   const [formOpen, setFormOpen] = useState(false);
   const [sending, setSending] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
 
   const {
     register,
@@ -91,21 +92,33 @@ export default function Contact() {
     formState: { errors },
   } = useForm<ContactFormValues>();
 
-  async function onSubmit() {
-    if (!formRef.current || sending) return;
+  async function onSubmit(values: ContactFormValues) {
+    if (sending) return;
     setSending(true);
     try {
-      await emailjs.sendForm(
-        `${process.env.NEXT_PUBLIC_SERVICE_ID}`,
-        `${process.env.NEXT_PUBLIC_TEMPLATE_ID}`,
-        formRef.current,
-        { publicKey: `${process.env.NEXT_PUBLIC_PUBLIC_KEY}` },
-      );
-      toast.success("Message sent", TOAST_OPTIONS);
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.userName.trim(),
+          email: values.userEmail.trim(),
+          message: values.userMessage.trim(),
+          website: values.website,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+      } | null;
+      if (!res.ok || !data?.ok) throw new Error("send_failed");
+      trackEvent("contact_message_sent");
+      toast.success("Message sent — thank you!", TOAST_OPTIONS);
       reset();
       window.setTimeout(() => setFormOpen(false), 1200);
     } catch {
-      toast.error("Message not sent, check your network", TOAST_OPTIONS);
+      toast.error(
+        "Message not sent — please try again, or reach me through the contact links above.",
+        TOAST_OPTIONS,
+      );
     } finally {
       setSending(false);
     }
@@ -168,7 +181,6 @@ export default function Contact() {
                 className="overflow-hidden"
               >
                 <form
-                  ref={formRef}
                   onSubmit={handleSubmit(onSubmit)}
                   noValidate
                   className="mt-8 flex max-w-2xl flex-col gap-5 border-t border-white/10 pt-8 sm:mt-10 sm:pt-10"
@@ -181,8 +193,16 @@ export default function Contact() {
                       error={errors.userName?.message}
                       registration={register("userName", {
                         required: "I need to know your name",
+                        minLength: {
+                          value: 2,
+                          message: "Please enter your name.",
+                        },
+                        maxLength: {
+                          value: 80,
+                          message: "That name is a bit long.",
+                        },
                         pattern: {
-                          value: /^[a-zA-Z][a-zA-Z0-9]{2,}/,
+                          value: /^[\p{L}][\p{L}\s.'-]*$/u,
                           message: "Please enter a valid name.",
                         },
                       })}
@@ -209,8 +229,26 @@ export default function Contact() {
                     error={errors.userMessage?.message}
                     registration={register("userMessage", {
                       required: "I'll appreciate what you have to say.",
+                      minLength: {
+                        value: 5,
+                        message: "Please write a little more.",
+                      },
+                      maxLength: {
+                        value: 2000,
+                        message: "Please keep it under 2000 characters.",
+                      },
                     })}
                   />
+                  <div aria-hidden="true" className="hidden">
+                    <label htmlFor="website">Website</label>
+                    <input
+                      id="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      {...register("website")}
+                    />
+                  </div>
                   <button
                     type="submit"
                     disabled={sending}
