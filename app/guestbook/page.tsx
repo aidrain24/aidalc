@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GUESTBOOK_ENTRIES } from "@/app/data/guestbook";
+import { GUESTBOOK_ENTRIES, type GuestbookEntry } from "@/app/data/guestbook";
+import {
+  guestbookDbConfigured,
+  listApprovedGuestbook,
+} from "@/app/lib/guestbookDb";
 import { syne } from "@/app/fonts";
 import GuestbookForm from "./GuestbookForm";
 
@@ -17,18 +21,44 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 function formatDate(iso: string): string {
-  const date = new Date(`${iso}T00:00:00`);
+  const date = new Date(iso.includes("T") ? iso : `${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
   }).format(date);
 }
 
-export default function GuestbookPage() {
-  const entries = [...GUESTBOOK_ENTRIES].sort((a, b) =>
+async function loadEntries(): Promise<GuestbookEntry[]> {
+  // Static seeds (host welcome + first approved message) always show;
+  // database-approved messages merge in, newest first. If the database
+  // is not connected or errors, the wall simply shows the seeds.
+  let approved: GuestbookEntry[] = [];
+  if (guestbookDbConfigured()) {
+    try {
+      approved = (await listApprovedGuestbook()).map((record) => ({
+        name: record.name,
+        message: record.message,
+        date: record.createdAt,
+        emoji: record.emoji ?? undefined,
+        country: record.country ?? undefined,
+      }));
+    } catch {
+      approved = [];
+    }
+  }
+  const host = GUESTBOOK_ENTRIES.filter((entry) => entry.host);
+  const seeds = GUESTBOOK_ENTRIES.filter((entry) => !entry.host);
+  const rest = [...approved, ...seeds].sort((a, b) =>
     b.date.localeCompare(a.date)
   );
+  return [...host, ...rest];
+}
+
+export default async function GuestbookPage() {
+  const entries = await loadEntries();
 
   return (
     <main id="main-content" className="home-shell">

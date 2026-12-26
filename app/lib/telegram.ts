@@ -11,8 +11,11 @@ function chatId(): string {
   return process.env.TELEGRAM_CHAT_ID || DEFAULT_CHAT_ID;
 }
 
+export type TelegramInlineButton = { text: string; url: string };
+
 export async function sendTelegramMessageDetailed(
-  html: string
+  html: string,
+  options?: { inlineButtons?: TelegramInlineButton[] }
 ): Promise<{ ok: boolean; error?: string }> {
   const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const chatIdValue = chatId();
@@ -28,6 +31,18 @@ export async function sendTelegramMessageDetailed(
           text: html,
           parse_mode: "HTML",
           disable_web_page_preview: true,
+          ...(options?.inlineButtons?.length
+            ? {
+                reply_markup: {
+                  inline_keyboard: [
+                    options.inlineButtons.map((button) => ({
+                      text: button.text,
+                      url: button.url,
+                    })),
+                  ],
+                },
+              }
+            : {}),
         }),
       }
     );

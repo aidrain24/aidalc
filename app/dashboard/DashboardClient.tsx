@@ -44,6 +44,28 @@ type DashboardData = {
   monthlyReport: { ready: boolean; schedule: string; nextRunTaipei: string };
 };
 
+
+type GuestbookRecord = {
+  id: string;
+  name: string;
+  message: string;
+  emoji: string | null;
+  country: string | null;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  decidedAt: string | null;
+};
+
+type GuestbookData = {
+  ok: boolean;
+  configured: boolean;
+  setupSteps: string[];
+  pending: GuestbookRecord[];
+  approved: GuestbookRecord[];
+  rejected: GuestbookRecord[];
+  counts: { pending: number; approved: number; rejected: number };
+};
+
 const QUICK_LINKS = [
   { label: "Google Analytics", href: "https://analytics.google.com" },
   { label: "Vercel project", href: "https://vercel.com/aidrains-projects/aidalc" },
@@ -184,6 +206,278 @@ function StatusRow({ label, ok, detail }: { label: string; ok: boolean; detail?:
   );
 }
 
+
+function formatGuestbookDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Taipei",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function GuestbookPanel() {
+  const router = useRouter();
+  const [guestbook, setGuestbook] = useState<GuestbookData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [workingId, setWorkingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"pending" | "approved" | "rejected">("pending");
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/dashboard/guestbook", { cache: "no-store" });
+      if (res.status === 401) {
+        router.refresh();
+        return;
+      }
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      setGuestbook((await res.json()) as GuestbookData);
+      setError(null);
+    } catch {
+      setError("Could not load guestbook messages. Refresh to try again.");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const act = async (id: string, action: "approve" | "reject" | "delete") => {
+    setWorkingId(id);
+    try {
+      const res = await fetch("/api/dashboard/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action }),
+      });
+      if (res.status === 401) {
+        router.refresh();
+        return;
+      }
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      setConfirmDeleteId(null);
+      await load();
+    } catch {
+      setError("That action did not go through. Refresh and try again.");
+    } finally {
+      setWorkingId(null);
+    }
+  };
+
+  const tabs: Array<{
+    id: "pending" | "approved" | "rejected";
+    label: string;
+    count: number;
+  }> = guestbook
+    ? [
+        { id: "pending", label: "Pending", count: guestbook.counts.pending },
+        { id: "approved", label: "Approved", count: guestbook.counts.approved },
+        { id: "rejected", label: "Rejected", count: guestbook.counts.rejected },
+      ]
+    : [];
+  const entries = guestbook ? guestbook[tab] : [];
+  const emptyText =
+    tab === "pending"
+      ? "Nothing waiting. New messages will appear here, and Telegram will notify you with a link to this dashboard."
+      : tab === "approved"
+        ? "No database-approved messages yet. (The host welcome and first message on the wall are built-in and cannot be deleted here.)"
+        : "No rejected messages.";
+
+  return (
+    <Panel title="Guestbook approvals" eyebrow="📖 Guestbook">
+      {error ? (
+        <p role="alert" className="mb-4 text-sm text-sand">
+          {error}
+        </p>
+      ) : null}
+
+      {!guestbook && !error ? (
+        <p className="text-sm text-white/70" aria-live="polite">
+          Loading guestbook…
+        </p>
+      ) : null}
+
+      {guestbook && !guestbook.configured ? (
+        <div>
+          <p className="text-sm leading-relaxed text-white/75">
+            Database not connected yet. Guestbook messages still arrive on
+            Telegram, but Approve / Reject / Delete here needs a free Neon
+            Postgres database. One step at a time:
+          </p>
+          <ol className="mt-4 flex list-decimal flex-col gap-2.5 pl-5 text-sm leading-relaxed text-white/80">
+            {guestbook.setupSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs text-white/50">
+            No secret to type or paste — Vercel adds DATABASE_URL for you.
+          </p>
+        </div>
+      ) : null}
+
+      {guestbook?.configured ? (
+        <div>
+          <div
+            role="tablist"
+            aria-label="Guestbook messages by status"
+            className="flex flex-wrap gap-2"
+          >
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() => {
+                  setTab(item.id);
+                  setConfirmDeleteId(null);
+                }}
+                className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none ${
+                  tab === item.id
+                    ? "bg-accent text-ink"
+                    : "border border-white/15 bg-white/[0.04] text-white/85 hover:border-accent/50 hover:text-white"
+                }`}
+              >
+                {item.label}
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                    item.id === "pending" && item.count > 0
+                      ? "bg-sand text-ink"
+                      : tab === item.id
+                        ? "bg-ink/15 text-ink"
+                        : "border border-white/15 text-white/60"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {entries.length === 0 ? (
+            <p className="mt-4 text-sm text-white/55">{emptyText}</p>
+          ) : (
+            <ul className="mt-4 flex flex-col gap-3">
+              {entries.map((entry) => (
+                <li
+                  key={entry.id}
+                  className={`min-w-0 rounded-2xl border bg-white/[0.03] p-4 ${
+                    entry.status === "pending"
+                      ? "border-sand/25"
+                      : "border-white/[0.08]"
+                  }`}
+                >
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                    {entry.emoji ? (
+                      <span aria-hidden="true">{entry.emoji}</span>
+                    ) : null}
+                    <span className="font-semibold text-white">{entry.name}</span>
+                    {entry.country ? (
+                      <span className="text-xs text-white/55">{entry.country}</span>
+                    ) : null}
+                    <span className="ml-auto text-xs text-white/45">
+                      {formatGuestbookDate(entry.createdAt)}
+                    </span>
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
+                    {entry.message}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {entry.status === "pending" ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => void act(entry.id, "approve")}
+                          className="btn-primary flex min-h-11 items-center rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                        >
+                          {workingId === entry.id ? "Working…" : "✅ Approve"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => void act(entry.id, "reject")}
+                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-2 text-sm font-semibold text-white/85 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                        >
+                          ❌ Reject
+                        </button>
+                      </>
+                    ) : null}
+                    {entry.status === "approved" ? (
+                      <button
+                        type="button"
+                        disabled={workingId === entry.id}
+                        onClick={() => void act(entry.id, "reject")}
+                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                      >
+                        Remove from wall
+                      </button>
+                    ) : null}
+                    {entry.status === "rejected" ? (
+                      <button
+                        type="button"
+                        disabled={workingId === entry.id}
+                        onClick={() => void act(entry.id, "approve")}
+                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-accent/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                      >
+                        Approve instead
+                      </button>
+                    ) : null}
+                    {confirmDeleteId === entry.id ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => void act(entry.id, "delete")}
+                          className="flex min-h-11 items-center rounded-full bg-red-400 px-4 py-2 text-sm font-bold text-ink transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                        >
+                          {workingId === entry.id
+                            ? "Deleting…"
+                            : "Yes, delete forever"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={workingId === entry.id}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/85 transition hover:border-accent/50 hover:text-white motion-reduce:transition-none"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={workingId === entry.id}
+                        onClick={() => setConfirmDeleteId(entry.id)}
+                        className="flex min-h-11 items-center rounded-full border border-red-300/30 bg-red-400/[0.06] px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-300/60 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                      >
+                        🗑 Delete
+                      </button>
+                    )}
+                  </div>
+                  {confirmDeleteId === entry.id ? (
+                    <p className="mt-2 text-xs text-red-200/80">
+                      This permanently deletes the message from the database.
+                      It cannot be undone.
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-xs text-white/50">
+            The host welcome note and the first guestbook message are
+            built into the site, so they do not appear here and cannot be
+            deleted from the dashboard.
+          </p>
+        </div>
+      ) : null}
+    </Panel>
+  );
+}
+
 export default function DashboardClient() {
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -284,6 +578,8 @@ export default function DashboardClient() {
           </p>
         </Panel>
       ) : null}
+
+      <GuestbookPanel />
 
       {stats ? (
         <>

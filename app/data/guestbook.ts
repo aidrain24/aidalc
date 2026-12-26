@@ -1,13 +1,11 @@
 /**
- * Approved guestbook entries shown on /guestbook, newest first.
- *
- * Approval flow (v1, no database): a visitor submits the form, Aidrain
- * gets the message on Telegram (@aidalc_bot), and if he approves he
- * tells Muse to add it here and deploy. Entries added here are public,
- * so only add messages Aidrain explicitly approved.
- *
- * Future upgrade: move entries to Vercel KV/Postgres with an approve
- * action, so publishing no longer needs a deploy.
+ * Static guestbook seed entries shown on /guestbook: Aidrain's host
+ * welcome note plus the first approved message (from the v1
+ * Telegram-only flow). New submissions are stored in Neon Postgres
+ * (app/lib/guestbookDb.ts), Aidrain approves/rejects them in the
+ * private /dashboard, and approved ones merge into the wall at
+ * request time — no deploy needed. These seeds always show, including
+ * before the database is connected.
  */
 export type GuestbookEntry = {
   name: string;

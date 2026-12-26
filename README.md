@@ -46,16 +46,38 @@ chat to work.
 
 ## Guestbook
 
-`/guestbook` lets visitors leave a public hello. There is no database in
-v1: submissions go to Aidrain on Telegram (@aidalc_bot) via
-`app/api/guestbook/route.ts` (honeypot, bot filter, 2 messages per
-10 minutes per IP) and are **not** published automatically. To approve a
-message, Aidrain tells Muse, who adds it to `app/data/guestbook.ts`
-(newest first) and deploys. The visitor sees their own message locally
-as a "Pending approval" card (localStorage) in the meantime.
+`/guestbook` lets visitors leave a public hello. Submissions are saved
+as **pending** in Neon Postgres (`app/lib/guestbookDb.ts`) and are
+**not** published automatically. Telegram (@aidalc_bot) notifies
+Aidrain that a message is waiting, with a button/link to the private
+`/dashboard`, where he signs in with the dashboard password and taps
+**Approve** or **Reject**. Approved messages appear on the wall
+immediately (no deploy). The dashboard Guestbook panel has Pending /
+Approved / Rejected tabs (with counts): approved messages can be
+removed from the wall, rejected ones can be approved instead, and any
+database message can be **deleted forever** (hard delete, with a
+confirm step). The host welcome note and first approved message are
+static seeds in code, so they cannot be deleted from the dashboard. Spam guards: honeypot, bot filter, 2 messages
+per 10 minutes per IP. The visitor sees their own message locally as
+a "Pending approval" card (localStorage) in the meantime. The host
+welcome note and the first approved message are static seeds in
+`app/data/guestbook.ts` and always show.
 
-Future upgrade path: store entries in Vercel KV/Postgres with an approve
-action (e.g. from the private dashboard) so publishing needs no deploy.
+### One-time database setup (Neon via Vercel)
+
+1. Vercel → **aidalc** project → **Storage** tab → **Create Database**
+   → **Neon** (Postgres), free plan.
+2. Connect it to the aidalc project for all environments. Vercel adds
+   `DATABASE_URL` automatically — there is no secret to type or paste
+   anywhere (and never paste it in chat).
+3. Redeploy (Deployments → ⋯ → Redeploy). The `guestbook_entries`
+   table is created automatically on first use.
+4. Test: sign the guestbook, check the Telegram alert, open the
+   dashboard link, approve, and see the message on `/guestbook`.
+
+Until the database is connected, everything still works in fallback
+mode: submissions go to Telegram only, the wall shows the static
+seeds, and the dashboard Guestbook panel shows these setup steps.
 
 ## Live chat (Crisp)
 
@@ -115,6 +137,7 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
 | `GA4_SERVICE_ACCOUNT_JSON` | **Yes** | Google service-account key JSON used to read GA4 data |
 | `CRON_SECRET` | **Yes** | Protects `/api/monthly-report`; Vercel Cron sends it as a Bearer token |
 | `DASHBOARD_PASSWORD` | **Yes** | Password for the private `/dashboard` page; without it the dashboard stays locked |
+| `DATABASE_URL` | **Yes** | Neon Postgres connection for guestbook storage/approval; added automatically by the Vercel Neon integration (`POSTGRES_URL` also accepted) |
 
 ### Setup steps
 

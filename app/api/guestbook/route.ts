@@ -3,6 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { GUESTBOOK_EMOJIS } from "@/app/data/guestbook";
 import { escapeTelegramHtml, isBotUserAgent } from "@/app/lib/analytics";
 import {
+  guestbookDbConfigured,
+  insertPendingGuestbook,
+} from "@/app/lib/guestbookDb";
+import {
   sendTelegramMessageDetailed,
   telegramConfigured,
 } from "@/app/lib/telegram";
@@ -11,12 +15,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Guestbook submission -> Telegram (@aidalc_bot) for approval.
- * Nothing is stored server-side and nothing is published automatically:
- * Aidrain reviews the Telegram message, then approved entries are added
- * to app/data/guestbook.ts and deployed. Same abuse guards as the
- * contact form: honeypot, bot user-agent filter, best-effort in-memory
- * rate limit keyed by hashed IP (raw IPs never stored or logged).
+ * Guestbook submission -> saved as "pending" in Neon Postgres (when
+ * DATABASE_URL is connected) + Telegram (@aidalc_bot) alert with a
+ * dashboard link. Nothing is published automatically: Aidrain approves
+ * or rejects in the private /dashboard. Without a database it falls
+ * back to the v1 Telegram-only flow. Same abuse guards as the contact
+ * form: honeypot, bot user-agent filter, best-effort in-memory rate
+ * limit keyed by hashed IP (raw IPs never stored or logged).
  */
 const RATE_LIMIT_MAX = 2;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -81,7 +86,8 @@ export async function POST(req: NextRequest) {
       return reply(false, 400, "invalid_message");
     }
 
-    if (!telegramConfigured()) {
+    const dbConfigured = guestbookDbConfigured();
+    if (!dbConfigured && !telegramConfigured()) {
       return reply(false, 503, "not_configured");
     }
 
@@ -93,6 +99,17 @@ export async function POST(req: NextRequest) {
     }
 
     const country = req.headers.get("x-vercel-ip-country") || "";
+
+    // Save first so the message is never lost, even if Telegram is down.
+    let stored = false;
+    if (dbConfigured) {
+      try {
+        await insertPendingGuestbook({ name, message, emoji, country });
+        stored = true;
+      } catch {
+        stored = false; // fall through to Telegram-only delivery
+      }
+    }
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Taipei",
       dateStyle: "medium",
@@ -100,21 +117,37 @@ export async function POST(req: NextRequest) {
     }).format(new Date());
 
     const text = [
-      "📖 <b>New guestbook message (pending approval)</b>",
+      "📖 <b>New guestbook message waiting for approval</b>",
       `👤 Name: ${escapeTelegramHtml(name)}${emoji ? ` ${emoji}` : ""}`,
       ...(country ? [`📍 Approx. country: ${escapeTelegramHtml(country)}`] : []),
       "",
       escapeTelegramHtml(message),
       "",
       `🕐 ${escapeTelegramHtml(time)} (Taipei)`,
-      "✅ To publish it, reply to Muse: approve this guestbook message.",
+      stored
+        ? "👉 Approve or reject it in your dashboard: https://www.aidra.in/dashboard"
+        : "⚠️ Database not connected yet, so this message is only in Telegram. To publish it, reply to Muse: approve this guestbook message.",
     ].join("\n");
 
-    const result = await sendTelegramMessageDetailed(text);
-    if (!result.ok) {
+    const result = telegramConfigured()
+      ? await sendTelegramMessageDetailed(
+          text,
+          stored
+            ? {
+                inlineButtons: [
+                  {
+                    text: "Open dashboard to approve",
+                    url: "https://www.aidra.in/dashboard",
+                  },
+                ],
+              }
+            : undefined
+        )
+      : { ok: false };
+    if (!result.ok && !stored) {
       return reply(false, 502, "send_failed");
     }
-    return reply(true, 200);
+    return NextResponse.json({ ok: true, stored }, { status: 200 });
   } catch {
     return reply(false, 500, "error");
   }
