@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { escapeTelegramHtml, isBotUserAgent } from "@/app/lib/analytics";
+import { sendContactAutoReply } from "@/app/lib/email";
 import {
   sendTelegramMessageDetailed,
   telegramConfigured,
@@ -18,6 +19,13 @@ export const dynamic = "force-dynamic";
  * Abuse guards: honeypot field, bot user-agent filter, and a best-effort
  * in-memory rate limit keyed by hashed IP (raw IPs are never stored or
  * logged; serverless instances don't share memory).
+ *
+ * After Telegram accepts the message, a confirmation auto-reply email
+ * is sent to the sender via Resend (app/lib/email.ts) — only at that
+ * point, so honeypot/validation/rate-limit failures never trigger an
+ * email to an arbitrary address. Email is best-effort: if Resend is
+ * not configured or fails, the request still succeeds and the
+ * response simply reports emailSent: false.
  */
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -118,7 +126,14 @@ export async function POST(req: NextRequest) {
       // Don't leak Telegram's error description to the browser.
       return reply(false, 502, "send_failed");
     }
-    return reply(true, 200);
+
+    // Best-effort confirmation email to the sender. Never fail the
+    // request over it, and don't leak Resend error details.
+    const autoReply = await sendContactAutoReply(name, email);
+    return NextResponse.json(
+      { ok: true, emailSent: autoReply.sent },
+      { status: 200 }
+    );
   } catch {
     return reply(false, 500, "error");
   }

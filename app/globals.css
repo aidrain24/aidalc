@@ -596,8 +596,12 @@ body {
 .btn-primary {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(120deg, #bfe3e5, #93c5c8 45%, #e3d3be 130%);
+  background-color: #93c5c8;
+  background-image: linear-gradient(120deg, #bfe3e5, #93c5c8 45%, #e3d3be 130%);
   color: #171218;
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
   box-shadow: 0 14px 34px -14px rgb(147 197 200 / 0.65);
 }
 .btn-primary::after {

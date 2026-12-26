@@ -34,6 +34,35 @@ below (see "Analytics (GA4) + Telegram visitor alerts"); without it the
 form returns a friendly error. Spam guards: hidden honeypot field, bot
 user-agent filter, and a per-IP rate limit (3 messages per 10 minutes).
 
+After Telegram accepts a message, the sender also gets a confirmation
+auto-reply email ("Thanks for your message — Aidrain Alcantara", from
+`hello@aidra.in`, replies go to Aidrain's Gmail) via
+[Resend](https://resend.com) — see `app/lib/email.ts`. It only sends
+after validation, honeypot, and rate-limit checks pass, and it is
+best-effort: without `RESEND_API_KEY` (or if Resend fails) the form
+still succeeds and the response reports `emailSent: false`.
+
+### Resend setup (one-time)
+
+1. Create a free account at resend.com.
+2. In Resend, add the domain `aidra.in` (Domains → Add Domain).
+   Resend shows DNS records (SPF/DKIM, usually TXT/MX/CNAME rows).
+3. Add those exact records in Vercel DNS (Vercel → Domains →
+   aidra.in → DNS Records), then wait for Resend to show the domain
+   as **Verified**. ⚠️ Without domain verification, Resend only
+   delivers to the Resend account owner's own email address — real
+   visitors would not receive the auto-reply.
+4. In Resend, create an API key (API Keys → Create API Key).
+5. In Vercel (aidalc → Settings → Environment Variables), add
+   `RESEND_API_KEY` with that key, type **Secret**, all environments.
+   Never paste the key in chat or code.
+6. Optional: `CONTACT_FROM_EMAIL` overrides the sender
+   (default `Aidrain Alcantara <hello@aidra.in>`); the address must be
+   on the verified domain.
+7. Redeploy, then send yourself a test message through the homepage
+   contact form — you should get the Telegram alert and the
+   confirmation email.
+
 For local development, create a `.env.local` file (never commit it) with:
 
 ```bash
