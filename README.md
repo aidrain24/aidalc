@@ -52,19 +52,21 @@ as **pending** in Neon Postgres (`app/lib/guestbookDb.ts`) and are
 Aidrain that a message is waiting, with a button/link to the private
 `/dashboard`, where he signs in with the dashboard password and taps
 **Approve** or **Reject**. Approved messages appear on the wall
-immediately (no deploy). The dashboard Guestbook panel has Pending /
-Approved / Hidden / Rejected tabs (with counts): an approved message
-can be **hidden** (🙈 Hide — off the public wall immediately but kept
-in the database, ready to 👁 Show again from the Hidden tab) or
-removed from the wall, rejected ones can be approved instead, and any
-database message can be **deleted forever** (hard delete, with a
-confirm step). The host welcome note and first approved message are
-static seeds in code, so they cannot be hidden or deleted from the
-dashboard. Spam guards: honeypot, bot filter, 2 messages
+immediately (no deploy). The dashboard Guestbook panel is an
+Excel-style table (All / Pending / Approved / Hidden / Rejected
+filters with counts): the **left column** is the 🙈 hide / 👁 unhide
+toggle for approved messages (hidden = off the public wall but kept
+in the database), then name, message, country, date, and status
+columns, and the **right side** has the status actions — ✅ Approve,
+❌ Reject, and 🗑 **Delete forever** (hard delete, with a confirm
+step). The **host welcome message** pinned on the wall is editable
+in the dashboard (name, emoji, country, message; stored in the
+`guestbook_settings` table, falling back to the static seed in
+`app/data/guestbook.ts` until first saved). The first approved
+message is still a static seed, so it does not appear in the table.
+Spam guards: honeypot, bot filter, 2 messages
 per 10 minutes per IP. The visitor sees their own message locally as
-a "Pending approval" card (localStorage) in the meantime. The host
-welcome note and the first approved message are static seeds in
-`app/data/guestbook.ts` and always show.
+a "Pending approval" card (localStorage) in the meantime.
 
 ### One-time database setup (Neon via Vercel)
 
@@ -73,8 +75,8 @@ welcome note and the first approved message are static seeds in
 2. Connect it to the aidalc project for all environments. Vercel adds
    `DATABASE_URL` automatically — there is no secret to type or paste
    anywhere (and never paste it in chat).
-3. Redeploy (Deployments → ⋯ → Redeploy). The `guestbook_entries`
-   table is created automatically on first use.
+3. Redeploy (Deployments → ⋯ → Redeploy). The `guestbook_entries` and
+   `guestbook_settings` tables are created automatically on first use.
 4. Test: sign the guestbook, check the Telegram alert, open the
    dashboard link, approve, and see the message on `/guestbook`.
 

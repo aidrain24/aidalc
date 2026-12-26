@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import type { HostGuestbookMessage } from "@/app/data/guestbook";
 
 /**
  * Guestbook storage: Neon Postgres (server-only).
@@ -97,6 +98,15 @@ async function ensureTable(): Promise<void> {
       await sql()`
         CREATE INDEX IF NOT EXISTS guestbook_entries_status_created_idx
           ON guestbook_entries (status, created_at DESC)
+      `;
+      // Key/value settings; currently holds the editable host welcome
+      // message under key 'host_message' (JSON value).
+      await sql()`
+        CREATE TABLE IF NOT EXISTS guestbook_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
       `;
     })().catch((error) => {
       // Let the next request retry instead of caching the failure.
@@ -234,4 +244,69 @@ export async function guestbookCounts(): Promise<
   };
   for (const row of rows) counts[row.status] = row.count;
   return counts;
+}
+
+export type StoredHostMessage = HostGuestbookMessage & {
+  /** ISO timestamp of the last dashboard edit */
+  updatedAt: string;
+};
+
+/**
+ * The host welcome message Aidrain saved in the dashboard, or null
+ * when he has not edited it yet (callers fall back to the static
+ * seed in app/data/guestbook.ts).
+ */
+export async function getHostGuestbookMessage(): Promise<StoredHostMessage | null> {
+  await ensureTable();
+  const rows = (await sql()`
+    SELECT value, updated_at
+    FROM guestbook_settings
+    WHERE key = 'host_message'
+  `) as Array<{ value: string; updated_at: string | Date }>;
+  if (!rows.length) return null;
+  try {
+    const parsed = JSON.parse(rows[0].value) as Partial<HostGuestbookMessage>;
+    if (
+      typeof parsed.name !== "string" ||
+      !parsed.name.trim() ||
+      typeof parsed.message !== "string" ||
+      !parsed.message.trim()
+    ) {
+      return null;
+    }
+    return {
+      name: parsed.name,
+      message: parsed.message,
+      emoji: typeof parsed.emoji === "string" ? parsed.emoji : undefined,
+      country:
+        typeof parsed.country === "string" ? parsed.country : undefined,
+      updatedAt: new Date(rows[0].updated_at).toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Save (insert or overwrite) the host welcome message. */
+export async function saveHostGuestbookMessage(
+  host: HostGuestbookMessage
+): Promise<StoredHostMessage> {
+  await ensureTable();
+  const value = JSON.stringify({
+    name: host.name,
+    message: host.message,
+    emoji: host.emoji || undefined,
+    country: host.country || undefined,
+  });
+  const rows = (await sql()`
+    INSERT INTO guestbook_settings (key, value, updated_at)
+    VALUES ('host_message', ${value}, now())
+    ON CONFLICT (key) DO UPDATE
+      SET value = EXCLUDED.value, updated_at = now()
+    RETURNING updated_at
+  `) as Array<{ updated_at: string | Date }>;
+  return {
+    ...host,
+    updatedAt: new Date(rows[0].updated_at).toISOString(),
+  };
 }

@@ -56,10 +56,18 @@ type GuestbookRecord = {
   decidedAt: string | null;
 };
 
+type HostMessage = {
+  name: string;
+  message: string;
+  emoji?: string;
+  country?: string;
+};
+
 type GuestbookData = {
   ok: boolean;
   configured: boolean;
   setupSteps: string[];
+  host: HostMessage;
   pending: GuestbookRecord[];
   approved: GuestbookRecord[];
   hidden: GuestbookRecord[];
@@ -218,13 +226,31 @@ function formatGuestbookDate(iso: string): string {
   }).format(date);
 }
 
+const GUESTBOOK_STATUS_STYLES: Record<GuestbookRecord["status"], string> = {
+  pending: "border-sand/40 bg-sand/10 text-sand",
+  approved: "border-accent/40 bg-accent/10 text-accent",
+  hidden: "border-white/20 bg-white/[0.06] text-white/60",
+  rejected: "border-red-300/30 bg-red-400/[0.08] text-red-200",
+};
+
+type GuestbookFilter = "all" | GuestbookRecord["status"];
+
 function GuestbookPanel() {
   const router = useRouter();
   const [guestbook, setGuestbook] = useState<GuestbookData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [workingId, setWorkingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"pending" | "approved" | "hidden" | "rejected">("pending");
+  const [filter, setFilter] = useState<GuestbookFilter>("pending");
+  const [hostForm, setHostForm] = useState<HostMessage>({
+    name: "",
+    message: "",
+    emoji: "",
+    country: "",
+  });
+  const [hostDirty, setHostDirty] = useState(false);
+  const [hostSaving, setHostSaving] = useState(false);
+  const [hostSaved, setHostSaved] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -244,6 +270,19 @@ function GuestbookPanel() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Prefill the host editor from the server, but never overwrite
+  // unsaved edits when the table reloads after a moderation action.
+  useEffect(() => {
+    if (guestbook?.host && !hostDirty) {
+      setHostForm({
+        name: guestbook.host.name,
+        message: guestbook.host.message,
+        emoji: guestbook.host.emoji ?? "",
+        country: guestbook.host.country ?? "",
+      });
+    }
+  }, [guestbook, hostDirty]);
 
   const act = async (
     id: string,
@@ -270,27 +309,73 @@ function GuestbookPanel() {
     }
   };
 
-  const tabs: Array<{
-    id: "pending" | "approved" | "hidden" | "rejected";
-    label: string;
-    count: number;
-  }> = guestbook
-    ? [
-        { id: "pending", label: "Pending", count: guestbook.counts.pending },
-        { id: "approved", label: "Approved", count: guestbook.counts.approved },
-        { id: "hidden", label: "Hidden", count: guestbook.counts.hidden },
-        { id: "rejected", label: "Rejected", count: guestbook.counts.rejected },
-      ]
-    : [];
-  const entries = guestbook ? guestbook[tab] : [];
+  const saveHost = async () => {
+    setHostSaving(true);
+    setHostSaved(false);
+    try {
+      const res = await fetch("/api/dashboard/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save_host", host: hostForm }),
+      });
+      if (res.status === 401) {
+        router.refresh();
+        return;
+      }
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      setHostDirty(false);
+      setHostSaved(true);
+      await load();
+    } catch {
+      setError("The host message did not save. Refresh and try again.");
+    } finally {
+      setHostSaving(false);
+    }
+  };
+
+  const filters: Array<{ id: GuestbookFilter; label: string; count: number }> =
+    guestbook
+      ? [
+          {
+            id: "all",
+            label: "All",
+            count:
+              guestbook.counts.pending +
+              guestbook.counts.approved +
+              guestbook.counts.hidden +
+              guestbook.counts.rejected,
+          },
+          { id: "pending", label: "Pending", count: guestbook.counts.pending },
+          { id: "approved", label: "Approved", count: guestbook.counts.approved },
+          { id: "hidden", label: "Hidden", count: guestbook.counts.hidden },
+          { id: "rejected", label: "Rejected", count: guestbook.counts.rejected },
+        ]
+      : [];
+
+  const entries: GuestbookRecord[] = !guestbook
+    ? []
+    : filter === "all"
+      ? [
+          ...guestbook.pending,
+          ...guestbook.approved,
+          ...guestbook.hidden,
+          ...guestbook.rejected,
+        ].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      : guestbook[filter];
+
   const emptyText =
-    tab === "pending"
+    filter === "pending"
       ? "Nothing waiting. New messages will appear here, and Telegram will notify you with a link to this dashboard."
-      : tab === "approved"
-        ? "No database-approved messages yet. (The host welcome and first message on the wall are built-in and cannot be hidden or deleted here.)"
-        : tab === "hidden"
-          ? "No hidden messages. Hiding an approved message takes it off the wall but keeps it here, ready to show again."
-          : "No rejected messages.";
+      : filter === "approved"
+        ? "No database-approved messages yet."
+        : filter === "hidden"
+          ? "No hidden messages. Hiding an approved message takes it off the wall but keeps it here, ready to unhide."
+          : filter === "rejected"
+            ? "No rejected messages."
+            : "No guestbook messages yet.";
+
+  const hostInputClass =
+    "min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-base text-white placeholder:text-white/35 focus:border-accent/60 focus:outline-none disabled:opacity-50";
 
   return (
     <Panel title="Guestbook approvals" eyebrow="📖 Guestbook">
@@ -307,11 +392,11 @@ function GuestbookPanel() {
       ) : null}
 
       {guestbook && !guestbook.configured ? (
-        <div>
+        <div className="mb-6">
           <p className="text-sm leading-relaxed text-white/75">
             Database not connected yet. Guestbook messages still arrive on
-            Telegram, but Approve / Hide / Reject / Delete here needs a free Neon
-            Postgres database. One step at a time:
+            Telegram, but the moderation table and host-message editing here
+            need a free Neon Postgres database. One step at a time:
           </p>
           <ol className="mt-4 flex list-decimal flex-col gap-2.5 pl-5 text-sm leading-relaxed text-white/80">
             {guestbook.setupSteps.map((step) => (
@@ -324,25 +409,130 @@ function GuestbookPanel() {
         </div>
       ) : null}
 
+      {guestbook ? (
+        <div className="mb-6 rounded-2xl border border-accent/25 bg-white/[0.03] p-4">
+          <h3 className="text-sm font-semibold text-white">
+            Host welcome message
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-white/55">
+            Pinned at the top of the guestbook wall. Edit and save — it
+            updates on the site immediately, no deploy needed.
+            {!guestbook.configured
+              ? " Connect the database above to enable saving."
+              : ""}
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_5rem_1fr]">
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-white/60">
+                Name
+              </span>
+              <input
+                type="text"
+                value={hostForm.name}
+                maxLength={40}
+                disabled={!guestbook.configured || hostSaving}
+                onChange={(event) => {
+                  setHostForm({ ...hostForm, name: event.target.value });
+                  setHostDirty(true);
+                  setHostSaved(false);
+                }}
+                className={hostInputClass}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-white/60">
+                Emoji
+              </span>
+              <input
+                type="text"
+                value={hostForm.emoji ?? ""}
+                maxLength={8}
+                disabled={!guestbook.configured || hostSaving}
+                onChange={(event) => {
+                  setHostForm({ ...hostForm, emoji: event.target.value });
+                  setHostDirty(true);
+                  setHostSaved(false);
+                }}
+                className={hostInputClass}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-semibold text-white/60">
+                Country
+              </span>
+              <input
+                type="text"
+                value={hostForm.country ?? ""}
+                maxLength={40}
+                disabled={!guestbook.configured || hostSaving}
+                onChange={(event) => {
+                  setHostForm({ ...hostForm, country: event.target.value });
+                  setHostDirty(true);
+                  setHostSaved(false);
+                }}
+                className={hostInputClass}
+              />
+            </label>
+          </div>
+          <label className="mt-3 block">
+            <span className="mb-1 block text-xs font-semibold text-white/60">
+              Message
+            </span>
+            <textarea
+              value={hostForm.message}
+              maxLength={1000}
+              rows={3}
+              disabled={!guestbook.configured || hostSaving}
+              onChange={(event) => {
+                setHostForm({ ...hostForm, message: event.target.value });
+                setHostDirty(true);
+                setHostSaved(false);
+              }}
+              className={`${hostInputClass} resize-y leading-relaxed`}
+            />
+          </label>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={
+                !guestbook.configured ||
+                hostSaving ||
+                !hostForm.name.trim() ||
+                !hostForm.message.trim()
+              }
+              onClick={() => void saveHost()}
+              className="btn-primary flex min-h-11 items-center rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+            >
+              {hostSaving ? "Saving…" : "Save host message"}
+            </button>
+            {hostSaved ? (
+              <span className="text-sm text-accent" aria-live="polite">
+                Saved — live on the guestbook wall ✅
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {guestbook?.configured ? (
         <div>
           <div
             role="tablist"
-            aria-label="Guestbook messages by status"
+            aria-label="Filter guestbook messages by status"
             className="flex flex-wrap gap-2"
           >
-            {tabs.map((item) => (
+            {filters.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === item.id}
+                aria-selected={filter === item.id}
                 onClick={() => {
-                  setTab(item.id);
+                  setFilter(item.id);
                   setConfirmDeleteId(null);
                 }}
                 className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none ${
-                  tab === item.id
+                  filter === item.id
                     ? "bg-accent text-ink"
                     : "border border-white/15 bg-white/[0.04] text-white/85 hover:border-accent/50 hover:text-white"
                 }`}
@@ -352,7 +542,7 @@ function GuestbookPanel() {
                   className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
                     item.id === "pending" && item.count > 0
                       ? "bg-sand text-ink"
-                      : tab === item.id
+                      : filter === item.id
                         ? "bg-ink/15 text-ink"
                         : "border border-white/15 text-white/60"
                   }`}
@@ -366,144 +556,209 @@ function GuestbookPanel() {
           {entries.length === 0 ? (
             <p className="mt-4 text-sm text-white/55">{emptyText}</p>
           ) : (
-            <ul className="mt-4 flex flex-col gap-3">
-              {entries.map((entry) => (
-                <li
-                  key={entry.id}
-                  className={`min-w-0 rounded-2xl border bg-white/[0.03] p-4 ${
-                    entry.status === "pending"
-                      ? "border-sand/25"
-                      : "border-white/[0.08]"
-                  }`}
-                >
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                    {entry.emoji ? (
-                      <span aria-hidden="true">{entry.emoji}</span>
-                    ) : null}
-                    <span className="font-semibold text-white">{entry.name}</span>
-                    {entry.country ? (
-                      <span className="text-xs text-white/55">{entry.country}</span>
-                    ) : null}
-                    <span className="ml-auto text-xs text-white/45">
-                      {formatGuestbookDate(entry.createdAt)}
-                    </span>
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-white/85">
-                    {entry.message}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {entry.status === "pending" ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => void act(entry.id, "approve")}
-                          className="btn-primary flex min-h-11 items-center rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+            <>
+              <p className="mt-3 text-xs text-white/45 sm:hidden">
+                Swipe the table sideways to see all columns.
+              </p>
+              <div className="mt-2 max-h-[34rem] overflow-auto rounded-2xl border border-white/[0.08]">
+                <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="bg-[#1d1628] text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+                      <th scope="col" className="w-16 px-3 py-3 text-center">
+                        Hide
+                      </th>
+                      <th scope="col" className="px-3 py-3">
+                        Name
+                      </th>
+                      <th scope="col" className="px-3 py-3">
+                        Message
+                      </th>
+                      <th scope="col" className="px-3 py-3">
+                        Country
+                      </th>
+                      <th scope="col" className="px-3 py-3">
+                        Date
+                      </th>
+                      <th scope="col" className="px-3 py-3">
+                        Status
+                      </th>
+                      <th scope="col" className="px-3 py-3 text-right">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entries.map((entry) => {
+                      const working = workingId === entry.id;
+                      const confirming = confirmDeleteId === entry.id;
+                      return (
+                        <tr
+                          key={entry.id}
+                          className={`border-t border-white/[0.06] align-top transition-colors hover:bg-white/[0.04] ${
+                            entry.status === "pending"
+                              ? "bg-sand/[0.04]"
+                              : "odd:bg-white/[0.015]"
+                          }`}
                         >
-                          {workingId === entry.id ? "Working…" : "✅ Approve"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => void act(entry.id, "reject")}
-                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-2 text-sm font-semibold text-white/85 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                        >
-                          ❌ Reject
-                        </button>
-                      </>
-                    ) : null}
-                    {entry.status === "approved" ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => void act(entry.id, "hide")}
-                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-accent/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                        >
-                          🙈 Hide
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => void act(entry.id, "reject")}
-                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                      >
-                          Remove from wall
-                        </button>
-                      </>
-                    ) : null}
-                    {entry.status === "hidden" ? (
-                      <button
-                        type="button"
-                        disabled={workingId === entry.id}
-                        onClick={() => void act(entry.id, "show")}
-                        className="btn-primary flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                      >
-                        👁 Show again
-                      </button>
-                    ) : null}
-                    {entry.status === "rejected" ? (
-                      <button
-                        type="button"
-                        disabled={workingId === entry.id}
-                        onClick={() => void act(entry.id, "approve")}
-                        className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/75 transition hover:border-accent/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                      >
-                        Approve instead
-                      </button>
-                    ) : null}
-                    {confirmDeleteId === entry.id ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => void act(entry.id, "delete")}
-                          className="flex min-h-11 items-center rounded-full bg-red-400 px-4 py-2 text-sm font-bold text-ink transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                        >
-                          {workingId === entry.id
-                            ? "Deleting…"
-                            : "Yes, delete forever"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingId === entry.id}
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/85 transition hover:border-accent/50 hover:text-white motion-reduce:transition-none"
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={workingId === entry.id}
-                        onClick={() => setConfirmDeleteId(entry.id)}
-                        className="flex min-h-11 items-center rounded-full border border-red-300/30 bg-red-400/[0.06] px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-300/60 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-                      >
-                        🗑 Delete
-                      </button>
-                    )}
-                  </div>
-                  {confirmDeleteId === entry.id ? (
-                    <p className="mt-2 text-xs text-red-200/80">
-                      This permanently deletes the message from the database.
-                      It cannot be undone.
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+                          {/* Left: hide / unhide toggle */}
+                          <td className="px-3 py-2.5 text-center">
+                            {entry.status === "approved" ? (
+                              <button
+                                type="button"
+                                disabled={working}
+                                onClick={() => void act(entry.id, "hide")}
+                                aria-label={`Hide message from ${entry.name}`}
+                                title="Hide from the wall (kept in database)"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-base transition hover:border-accent/50 disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                              >
+                                🙈
+                              </button>
+                            ) : entry.status === "hidden" ? (
+                              <button
+                                type="button"
+                                disabled={working}
+                                onClick={() => void act(entry.id, "show")}
+                                aria-label={`Unhide message from ${entry.name}`}
+                                title="Unhide — show on the wall again"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-base transition hover:border-accent disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                              >
+                                👁
+                              </button>
+                            ) : (
+                              <span
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/25"
+                                title={
+                                  entry.status === "pending"
+                                    ? "Approve first, then you can hide it"
+                                    : "Rejected messages are not on the wall"
+                                }
+                                aria-hidden="true"
+                              >
+                                —
+                              </span>
+                            )}
+                          </td>
+                          <td className="max-w-[10rem] px-3 py-3">
+                            <span className="flex items-start gap-1.5 font-semibold text-white">
+                              {entry.emoji ? (
+                                <span aria-hidden="true">{entry.emoji}</span>
+                              ) : null}
+                              <span className="min-w-0 break-words">
+                                {entry.name}
+                              </span>
+                            </span>
+                          </td>
+                          <td className="min-w-[14rem] max-w-[26rem] px-3 py-3">
+                            <p className="whitespace-pre-wrap break-words leading-relaxed text-white/85">
+                              {entry.message}
+                            </p>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-3 text-white/60">
+                            {entry.country ?? "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-3 text-white/50">
+                            {formatGuestbookDate(entry.createdAt)}
+                          </td>
+                          <td className="px-3 py-3">
+                            <span
+                              className={`inline-block rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${GUESTBOOK_STATUS_STYLES[entry.status]}`}
+                            >
+                              {entry.status}
+                            </span>
+                          </td>
+                          {/* Right: status actions */}
+                          <td className="px-3 py-2.5">
+                            {confirming ? (
+                              <div className="flex flex-col items-end gap-1.5">
+                                <span className="text-xs font-semibold text-red-200">
+                                  Delete forever?
+                                </span>
+                                <div className="flex gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={working}
+                                    onClick={() => void act(entry.id, "delete")}
+                                    className="flex min-h-10 items-center rounded-full bg-red-400 px-3.5 py-1.5 text-xs font-bold text-ink transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                  >
+                                    {working ? "Deleting…" : "Yes, delete"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={working}
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="flex min-h-10 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-accent/50 motion-reduce:transition-none"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                                <span className="text-[11px] text-red-200/70">
+                                  Cannot be undone.
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap justify-end gap-1.5">
+                                {entry.status !== "approved" ? (
+                                  <button
+                                    type="button"
+                                    disabled={working}
+                                    onClick={() => void act(entry.id, "approve")}
+                                    title={
+                                      entry.status === "hidden"
+                                        ? "Approve — show on the wall again"
+                                        : "Approve — publish on the wall"
+                                    }
+                                    className="btn-primary flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                  >
+                                    {working ? "Working…" : "✅ Approve"}
+                                  </button>
+                                ) : null}
+                                {entry.status === "pending" ||
+                                entry.status === "approved" ? (
+                                  <button
+                                    type="button"
+                                    disabled={working}
+                                    onClick={() => void act(entry.id, "reject")}
+                                    title={
+                                      entry.status === "approved"
+                                        ? "Reject — remove from the wall"
+                                        : "Reject — do not publish"
+                                    }
+                                    className="flex min-h-10 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                  >
+                                    ❌ Reject
+                                  </button>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  disabled={working}
+                                  onClick={() => setConfirmDeleteId(entry.id)}
+                                  title="Delete forever from the database"
+                                  className="flex min-h-10 items-center rounded-full border border-red-300/30 bg-red-400/[0.06] px-3.5 py-1.5 text-xs font-semibold text-red-200 transition hover:border-red-300/60 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                >
+                                  🗑 Delete
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
           <p className="mt-4 text-xs text-white/50">
-            The host welcome note and the first guestbook message are
-            built into the site, so they do not appear here and cannot be
-            hidden or deleted from the dashboard.
+            Left column hides/unhides approved messages; right side approves,
+            rejects, or deletes. The first guestbook message is built into
+            the site, so it does not appear in this table.
           </p>
         </div>
       ) : null}
     </Panel>
   );
 }
+
 
 export default function DashboardClient() {
   const router = useRouter();
