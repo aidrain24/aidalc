@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GUESTBOOK_ENTRIES } from "@/app/data/guestbook";
+import {
+  GUESTBOOK_ENTRIES,
+  HOST_GUESTBOOK_DATE,
+  HOST_GUESTBOOK_MESSAGE,
+  type GuestbookEntry,
+} from "@/app/data/guestbook";
+import {
+  getHostGuestbookMessage,
+  guestbookDbConfigured,
+  listApprovedGuestbook,
+} from "@/app/lib/guestbookDb";
 import { syne } from "@/app/fonts";
 import GuestbookForm from "./GuestbookForm";
 
@@ -17,18 +27,64 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 function formatDate(iso: string): string {
-  const date = new Date(`${iso}T00:00:00`);
+  const date = new Date(iso.includes("T") ? iso : `${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
   }).format(date);
 }
 
-export default function GuestbookPage() {
-  const entries = [...GUESTBOOK_ENTRIES].sort((a, b) =>
+async function loadEntries(): Promise<GuestbookEntry[]> {
+  // Host welcome is pinned first: the version Aidrain saved in the
+  // dashboard when the database is connected, otherwise the static
+  // seed. Database-approved messages merge with the static first
+  // message, newest first. If the database is not connected or
+  // errors, the wall simply shows the seeds.
+  let approved: GuestbookEntry[] = [];
+  let host: GuestbookEntry = {
+    ...HOST_GUESTBOOK_MESSAGE,
+    date: HOST_GUESTBOOK_DATE,
+    host: true,
+  };
+  if (guestbookDbConfigured()) {
+    try {
+      const [records, savedHost] = await Promise.all([
+        listApprovedGuestbook(),
+        getHostGuestbookMessage(),
+      ]);
+      approved = records.map((record) => ({
+        name: record.name,
+        message: record.message,
+        date: record.createdAt,
+        emoji: record.emoji ?? undefined,
+        country: record.country ?? undefined,
+      }));
+      if (savedHost) {
+        host = {
+          name: savedHost.name,
+          message: savedHost.message,
+          emoji: savedHost.emoji,
+          country: savedHost.country,
+          date: savedHost.updatedAt,
+          host: true,
+        };
+      }
+    } catch {
+      approved = [];
+    }
+  }
+  const seeds = GUESTBOOK_ENTRIES.filter((entry) => !entry.host);
+  const rest = [...approved, ...seeds].sort((a, b) =>
     b.date.localeCompare(a.date)
   );
+  return [host, ...rest];
+}
+
+export default async function GuestbookPage() {
+  const entries = await loadEntries();
 
   return (
     <main id="main-content" className="home-shell">
