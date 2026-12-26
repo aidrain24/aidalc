@@ -90,7 +90,8 @@ export default function Header() {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-1 xl:flex">
+        <div className="hidden flex-col items-end xl:flex">
+          <div className="flex items-center gap-1">
           {SOCIAL_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -107,6 +108,13 @@ export default function Header() {
               )}
             </Link>
           ))}
+          </div>
+          <Link
+            href="/myresume"
+            className="-mt-1 pr-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/35 transition hover:text-accent"
+          >
+            my resume
+          </Link>
         </div>
 
         <button
