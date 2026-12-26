@@ -627,10 +627,10 @@ body {
   to { transform: rotate(360deg); }
 }
 .orbit-ring {
-  animation: orbit-spin 46s linear infinite;
+  animation: orbit-spin 14s linear infinite;
 }
 .orbit-ring-reverse {
-  animation: orbit-spin 64s linear infinite reverse;
+  animation: orbit-spin 20s linear infinite reverse;
 }
 
 /* Gentle float for hero chips. */
