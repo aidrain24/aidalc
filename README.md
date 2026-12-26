@@ -40,7 +40,10 @@ auto-reply email ("Thanks for your message — Aidrain Alcantara", from
 [Resend](https://resend.com) — see `app/lib/email.ts`. It only sends
 after validation, honeypot, and rate-limit checks pass, and it is
 best-effort: without `RESEND_API_KEY` (or if Resend fails) the form
-still succeeds and the response reports `emailSent: false`.
+still succeeds and the response reports `emailSent: false`. Aidrain
+also gets an owner copy at `aidrainalcantara@gmail.com` (override with
+`CONTACT_OWNER_EMAIL`) with Reply-To set to the sender, so tapping
+Reply in Gmail answers the visitor directly.
 
 ### Resend setup (one-time)
 
