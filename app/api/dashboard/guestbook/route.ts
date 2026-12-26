@@ -30,7 +30,8 @@ export const dynamic = "force-dynamic";
 const HEADERS = { "Cache-Control": "no-store" };
 
 const SETUP_STEPS = [
-  "Vercel → aidalc project → Storage tab → Create Database → Neon (Postgres), free plan.",
+  "First check: in Vercel → aidalc → Settings → Environment Variables, confirm DATABASE_URL exists for the Production environment (not only Preview/Development), then redeploy production (Deployments → ⋯ → Redeploy) and refresh this dashboard.",
+  "If there is no database yet: Vercel → aidalc project → Storage tab → Create Database → Neon (Postgres), free plan.",
   "Connect it to the aidalc project (all environments). Vercel adds DATABASE_URL automatically — you do not type any secret.",
   "Redeploy the site (Deployments → ⋯ → Redeploy), then refresh this dashboard.",
   "New guestbook messages will appear in the moderation table here (hide/unhide on the left, approve/reject/delete on the right), you can edit your host welcome message, and Telegram will send you the dashboard link each time.",

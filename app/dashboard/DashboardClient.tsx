@@ -376,6 +376,14 @@ function GuestbookPanel() {
 
   const hostInputClass =
     "min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-base text-white placeholder:text-white/35 focus:border-accent/60 focus:outline-none disabled:opacity-50";
+  // Fitted Excel-table controls: every icon sits in the same 16px box
+  // and every action button is the same 40px height, sized to its label.
+  const iconClass =
+    "inline-flex h-4 w-4 shrink-0 items-center justify-center text-[15px] leading-none";
+  const actionButtonClass =
+    "inline-flex h-10 min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold leading-none transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none";
+  const toggleButtonClass =
+    "inline-flex h-10 min-h-10 w-10 min-w-10 items-center justify-center rounded-full border transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none";
 
   return (
     <Panel title="Guestbook approvals" eyebrow="📖 Guestbook">
@@ -388,6 +396,14 @@ function GuestbookPanel() {
       {!guestbook && !error ? (
         <p className="text-sm text-white/70" aria-live="polite">
           Loading guestbook…
+        </p>
+      ) : null}
+
+      {guestbook ? (
+        <p className="mb-4 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs leading-relaxed text-white/55">
+          {guestbook.configured
+            ? "Database connected on this deployment. If approved messages or host edits do not appear on the live aidra.in guestbook, check that DATABASE_URL is enabled for the Production environment in Vercel, then redeploy production."
+            : "Database not connected on this deployment. First check in Vercel that DATABASE_URL exists for the Production environment (not only Preview), then redeploy production."}
         </p>
       ) : null}
 
@@ -531,7 +547,7 @@ function GuestbookPanel() {
                   setFilter(item.id);
                   setConfirmDeleteId(null);
                 }}
-                className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none ${
+                className={`flex h-10 min-h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold leading-none transition motion-reduce:transition-none ${
                   filter === item.id
                     ? "bg-accent text-ink"
                     : "border border-white/15 bg-white/[0.04] text-white/85 hover:border-accent/50 hover:text-white"
@@ -561,28 +577,37 @@ function GuestbookPanel() {
                 Swipe the table sideways to see all columns.
               </p>
               <div className="mt-2 max-h-[34rem] overflow-auto rounded-2xl border border-white/[0.08]">
-                <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[880px] table-fixed border-collapse text-left text-sm">
+                  <colgroup>
+                    <col className="w-14" />
+                    <col className="w-36" />
+                    <col />
+                    <col className="w-[5.5rem]" />
+                    <col className="w-[8.5rem]" />
+                    <col className="w-[6.5rem]" />
+                    <col className="w-[17.5rem]" />
+                  </colgroup>
                   <thead className="sticky top-0 z-10">
-                    <tr className="bg-[#1d1628] text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
-                      <th scope="col" className="w-16 px-3 py-3 text-center">
+                    <tr className="bg-[#1d1628] text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55 [&>th]:whitespace-nowrap [&>th]:px-2.5 [&>th]:py-2.5">
+                      <th scope="col" className="text-center">
                         Hide
                       </th>
-                      <th scope="col" className="px-3 py-3">
+                      <th scope="col">
                         Name
                       </th>
-                      <th scope="col" className="px-3 py-3">
+                      <th scope="col">
                         Message
                       </th>
-                      <th scope="col" className="px-3 py-3">
+                      <th scope="col">
                         Country
                       </th>
-                      <th scope="col" className="px-3 py-3">
+                      <th scope="col">
                         Date
                       </th>
-                      <th scope="col" className="px-3 py-3">
+                      <th scope="col">
                         Status
                       </th>
-                      <th scope="col" className="px-3 py-3 text-right">
+                      <th scope="col" className="text-right">
                         Actions
                       </th>
                     </tr>
@@ -594,14 +619,14 @@ function GuestbookPanel() {
                       return (
                         <tr
                           key={entry.id}
-                          className={`border-t border-white/[0.06] align-top transition-colors hover:bg-white/[0.04] ${
+                          className={`border-t border-white/[0.06] align-middle transition-colors hover:bg-white/[0.04] [&>td]:px-2.5 [&>td]:py-2 ${
                             entry.status === "pending"
                               ? "bg-sand/[0.04]"
                               : "odd:bg-white/[0.015]"
                           }`}
                         >
                           {/* Left: hide / unhide toggle */}
-                          <td className="px-3 py-2.5 text-center">
+                          <td className="text-center">
                             {entry.status === "approved" ? (
                               <button
                                 type="button"
@@ -609,9 +634,9 @@ function GuestbookPanel() {
                                 onClick={() => void act(entry.id, "hide")}
                                 aria-label={`Hide message from ${entry.name}`}
                                 title="Hide from the wall (kept in database)"
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-base transition hover:border-accent/50 disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                className={`${toggleButtonClass} border-white/15 bg-white/[0.04] hover:border-accent/50`}
                               >
-                                🙈
+                                <span className={iconClass} aria-hidden="true">🙈</span>
                               </button>
                             ) : entry.status === "hidden" ? (
                               <button
@@ -620,13 +645,13 @@ function GuestbookPanel() {
                                 onClick={() => void act(entry.id, "show")}
                                 aria-label={`Unhide message from ${entry.name}`}
                                 title="Unhide — show on the wall again"
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-base transition hover:border-accent disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                className={`${toggleButtonClass} border-accent/40 bg-accent/10 hover:border-accent`}
                               >
-                                👁
+                                <span className={iconClass} aria-hidden="true">👁</span>
                               </button>
                             ) : (
                               <span
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/25"
+                                className="inline-flex h-10 min-h-10 w-10 min-w-10 items-center justify-center text-white/25"
                                 title={
                                   entry.status === "pending"
                                     ? "Approve first, then you can hide it"
@@ -638,47 +663,47 @@ function GuestbookPanel() {
                               </span>
                             )}
                           </td>
-                          <td className="max-w-[10rem] px-3 py-3">
+                          <td>
                             <span className="flex items-start gap-1.5 font-semibold text-white">
                               {entry.emoji ? (
-                                <span aria-hidden="true">{entry.emoji}</span>
+                                <span className={iconClass} aria-hidden="true">{entry.emoji}</span>
                               ) : null}
                               <span className="min-w-0 break-words">
                                 {entry.name}
                               </span>
                             </span>
                           </td>
-                          <td className="min-w-[14rem] max-w-[26rem] px-3 py-3">
+                          <td>
                             <p className="whitespace-pre-wrap break-words leading-relaxed text-white/85">
                               {entry.message}
                             </p>
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-white/60">
+                          <td className="whitespace-nowrap text-white/60">
                             {entry.country ?? "—"}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-3 text-white/50">
+                          <td className="whitespace-nowrap text-white/50">
                             {formatGuestbookDate(entry.createdAt)}
                           </td>
-                          <td className="px-3 py-3">
+                          <td className="whitespace-nowrap">
                             <span
-                              className={`inline-block rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${GUESTBOOK_STATUS_STYLES[entry.status]}`}
+                              className={`inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2.5 text-[11px] font-bold uppercase leading-none tracking-wider ${GUESTBOOK_STATUS_STYLES[entry.status]}`}
                             >
                               {entry.status}
                             </span>
                           </td>
                           {/* Right: status actions */}
-                          <td className="px-3 py-2.5">
+                          <td>
                             {confirming ? (
                               <div className="flex flex-col items-end gap-1.5">
                                 <span className="text-xs font-semibold text-red-200">
                                   Delete forever?
                                 </span>
-                                <div className="flex gap-1.5">
+                                <div className="flex flex-nowrap gap-1.5">
                                   <button
                                     type="button"
                                     disabled={working}
                                     onClick={() => void act(entry.id, "delete")}
-                                    className="flex min-h-10 items-center rounded-full bg-red-400 px-3.5 py-1.5 text-xs font-bold text-ink transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                    className={`${actionButtonClass} bg-red-400 font-bold text-ink`}
                                   >
                                     {working ? "Deleting…" : "Yes, delete"}
                                   </button>
@@ -686,7 +711,7 @@ function GuestbookPanel() {
                                     type="button"
                                     disabled={working}
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="flex min-h-10 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-accent/50 motion-reduce:transition-none"
+                                    className={`${actionButtonClass} border border-white/15 bg-white/[0.04] text-white/85 hover:border-accent/50`}
                                   >
                                     Cancel
                                   </button>
@@ -696,7 +721,7 @@ function GuestbookPanel() {
                                 </span>
                               </div>
                             ) : (
-                              <div className="flex flex-wrap justify-end gap-1.5">
+                              <div className="flex flex-nowrap items-center justify-end gap-1.5">
                                 {entry.status !== "approved" ? (
                                   <button
                                     type="button"
@@ -707,9 +732,16 @@ function GuestbookPanel() {
                                         ? "Approve — show on the wall again"
                                         : "Approve — publish on the wall"
                                     }
-                                    className="btn-primary flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                    className={`btn-primary ${actionButtonClass}`}
                                   >
-                                    {working ? "Working…" : "✅ Approve"}
+                                    {working ? (
+                                      "Working…"
+                                    ) : (
+                                      <>
+                                        <span className={iconClass} aria-hidden="true">✅</span>
+                                        Approve
+                                      </>
+                                    )}
                                   </button>
                                 ) : null}
                                 {entry.status === "pending" ||
@@ -723,9 +755,10 @@ function GuestbookPanel() {
                                         ? "Reject — remove from the wall"
                                         : "Reject — do not publish"
                                     }
-                                    className="flex min-h-10 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white/85 transition hover:border-red-300/50 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                    className={`${actionButtonClass} border border-white/15 bg-white/[0.04] text-white/85 hover:border-red-300/50 hover:text-white`}
                                   >
-                                    ❌ Reject
+                                    <span className={iconClass} aria-hidden="true">❌</span>
+                                    Reject
                                   </button>
                                 ) : null}
                                 <button
@@ -733,9 +766,10 @@ function GuestbookPanel() {
                                   disabled={working}
                                   onClick={() => setConfirmDeleteId(entry.id)}
                                   title="Delete forever from the database"
-                                  className="flex min-h-10 items-center rounded-full border border-red-300/30 bg-red-400/[0.06] px-3.5 py-1.5 text-xs font-semibold text-red-200 transition hover:border-red-300/60 hover:text-white disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
+                                  className={`${actionButtonClass} border border-red-300/30 bg-red-400/[0.06] text-red-200 hover:border-red-300/60 hover:text-white`}
                                 >
-                                  🗑 Delete
+                                  <span className={iconClass} aria-hidden="true">🗑</span>
+                                  Delete
                                 </button>
                               </div>
                             )}

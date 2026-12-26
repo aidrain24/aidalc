@@ -84,6 +84,18 @@ Until the database is connected, everything still works in fallback
 mode: submissions go to Telegram only, the wall shows the static
 seeds, and the dashboard Guestbook panel shows these setup steps.
 
+### Troubleshooting: approved messages / host edits not showing live
+
+If approving a message or editing the host welcome message works in a
+preview dashboard but the live aidra.in guestbook does not change, the
+usual cause is that `DATABASE_URL` is enabled only for the Preview
+environment in Vercel, so production is still running in fallback
+mode with the static seeds. Fix: Vercel → **aidalc** → **Settings** →
+**Environment Variables** → confirm `DATABASE_URL` is enabled for
+**Production** (add/enable it for Production if it is Preview-only),
+then **redeploy production** (Deployments → ⋯ → Redeploy) and refresh
+`/guestbook`. Never paste the `DATABASE_URL` value in chat or code.
+
 ## Live chat (Crisp)
 
 Visitor chat uses [Crisp](https://crisp.chat) (free plan). The widget is
