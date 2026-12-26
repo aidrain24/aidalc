@@ -22,6 +22,13 @@ export type GuestbookEntry = {
 
 export const GUESTBOOK_ENTRIES: GuestbookEntry[] = [
   {
+    name: "aid from you heart",
+    message: "tebab tetststs",
+    date: "2026-12-26",
+    emoji: "🇹🇼",
+    country: "TW",
+  },
+  {
     name: "Aidrain",
     message:
       "Welcome to my guestbook! 👋 Thanks for stopping by aidra.in — leave a hello, tell me where you're from, or share your best arcade score. Messages appear here after I review them.",
