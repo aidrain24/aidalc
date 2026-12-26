@@ -132,8 +132,8 @@ export default function Contact() {
         className="relative border-t border-white/5 py-20 sm:py-24 md:py-32"
       >
         <div className="glass-panel gradient-ring relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12 md:px-14 md:py-16">
-          <div aria-hidden="true" className="aurora-blob pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/15 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-sand/10 blur-3xl" />
+          <div aria-hidden="true" className="aurora-blob pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.2),transparent_65%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(227_211_190/0.14),transparent_65%)]" />
           <div className="relative">
           <div className="mb-4 flex items-center gap-3 sm:gap-4">
             <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10 text-[12px] font-bold tracking-widest text-accent">05</span>

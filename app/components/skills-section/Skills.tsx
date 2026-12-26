@@ -56,7 +56,7 @@ export default function Skills() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-3xl opacity-0 transition duration-500 group-hover:opacity-100"
+              className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgb(147_197_200/0.16),transparent_65%)] opacity-0 transition duration-500 group-hover:opacity-100"
             />
             <div className="relative mb-6 flex items-start justify-between gap-4">
               <span
@@ -142,7 +142,7 @@ export default function Skills() {
 
         <a
           href="#experience"
-          className="mt-12 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.03] px-7 py-3.5 font-semibold text-white backdrop-blur transition hover:border-accent/70 hover:text-accent min-[480px]:inline-flex min-[480px]:w-auto"
+          className="mt-12 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-ink/40 px-7 py-3.5 font-semibold text-white transition hover:border-accent/70 hover:text-accent min-[480px]:inline-flex min-[480px]:w-auto"
         >
           See my experience
           <Icon icon="lucide:arrow-down" aria-hidden="true" />
