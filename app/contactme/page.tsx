@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CONTACT_LINKS, type ContactPlatform } from "@/app/data/site";
 import { syne } from "@/app/fonts";
 import ContactDownloads from "./ContactDownloads";
+import TrackedExternalLink from "@/app/components/ui/TrackedExternalLink";
 
 /**
  * QR landing page: printed on Aidrain's belongings so anyone who finds
@@ -164,12 +165,11 @@ export default function ContactMePage() {
         <ul className="flex flex-col gap-3">
           {CONTACT_LINKS.map((link) => (
             <li key={link.platform}>
-              <Link
+              <TrackedExternalLink
                 href={link.href}
-                {...(link.href.startsWith("mailto:")
-                  ? {}
-                  : { target: "_blank", rel: "noopener noreferrer" })}
-                aria-label={
+                eventName="contact_tap"
+                eventParams={{ method: link.platform }}
+                ariaLabel={
                   link.href.startsWith("mailto:")
                     ? `${link.label}: ${link.sublabel}`
                     : `${link.label}: ${link.sublabel} (opens in a new tab)`
@@ -204,7 +204,7 @@ export default function ContactMePage() {
                 >
                   <path d="m9 6 6 6-6 6" />
                 </svg>
-              </Link>
+              </TrackedExternalLink>
             </li>
           ))}
         </ul>

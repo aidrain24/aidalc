@@ -97,6 +97,7 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
 | `GA4_PROPERTY_ID` | No | Numeric GA4 property ID for the monthly report (defaults to the aidra.in property in code) |
 | `GA4_SERVICE_ACCOUNT_JSON` | **Yes** | Google service-account key JSON used to read GA4 data |
 | `CRON_SECRET` | **Yes** | Protects `/api/monthly-report`; Vercel Cron sends it as a Bearer token |
+| `DASHBOARD_PASSWORD` | **Yes** | Password for the private `/dashboard` page; without it the dashboard stays locked |
 
 ### Setup steps
 
@@ -135,3 +136,32 @@ revoke it with @BotFather (`/revoke`) and issue a new one.
 - The monthly report compares the previous month with the one before:
   visitors, sessions, page views, top pages, top countries, devices.
 - No visitor data is stored in this repo or any database by this code.
+
+## Private dashboard (/dashboard)
+
+A password-protected control room for aidra.in: GA4 visitors
+(today / 7 days / 30 days, top pages, countries, devices), QR
+contact-page views and contact-button taps, calling-card / vCard /
+resume downloads, site health, monthly-report status, and quick
+links. It is `noindex`, excluded from the sitemap, not linked from
+the site, and the header, Crisp chat, GA tracking, and Telegram
+visitor alerts are all disabled on it (so checking it never counts
+as a visit).
+
+- Set `DASHBOARD_PASSWORD` in Vercel (Secret, all environments) and
+  redeploy. Without it, `/dashboard` only shows setup instructions —
+  never open access. Signing in sets an httpOnly HMAC-signed cookie
+  for 7 days; log out from the dashboard. Changing the password (or
+  `CRON_SECRET`) signs out existing sessions.
+- Numbers come from the GA4 Data API and need
+  `GA4_SERVICE_ACCOUNT_JSON` (same key as the monthly report). Until
+  that is set, the dashboard shows a "Connect GA4 data" panel plus
+  site health and quick links.
+- Tap/download counting uses GA4 events fired from the site:
+  `contact_tap` (with a `method` parameter: messenger, line,
+  whatsapp, telegram, gmail, tiktok, instagram),
+  `calling_card_download`, `vcard_save`, and `resume_download`.
+  Counting starts when this update goes live. For the per-method
+  contact breakdown, register a GA4 custom dimension (Admin →
+  Custom definitions → event scope, parameter `method`); the
+  dashboard picks it up automatically once data flows.

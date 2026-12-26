@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buildResumePdf } from "./resumePdf";
+import { trackEvent } from "@/app/lib/track";
 
 /**
  * Download / print actions under the resume sheet.
@@ -26,6 +27,7 @@ export default function ResumeActions() {
       document.body.appendChild(link);
       link.click();
       link.remove();
+      trackEvent("resume_download");
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       setState("idle");
     } catch {

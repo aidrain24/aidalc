@@ -11,5 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // dormitory address and is meant for QR-code/direct access only.
     // /myresume is likewise omitted: it contains personal information
     // and is meant for direct-link access only.
+    // /dashboard is omitted too: private, password-protected, noindex.
   ];
 }

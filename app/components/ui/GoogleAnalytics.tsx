@@ -24,7 +24,7 @@ export default function GoogleAnalytics() {
   const firstRender = useRef(true);
 
   useEffect(() => {
-    if (!measurementId || !pathname) return;
+    if (!measurementId || !pathname || pathname === "/dashboard") return;
     if (firstRender.current) {
       // Initial page_view is sent by the gtag config below.
       firstRender.current = false;
@@ -34,6 +34,8 @@ export default function GoogleAnalytics() {
   }, [measurementId, pathname]);
 
   if (!measurementId || !/^G-[A-Z0-9]+$/i.test(measurementId)) return null;
+  // Never track the private dashboard itself.
+  if (pathname === "/dashboard") return null;
 
   return (
     <>

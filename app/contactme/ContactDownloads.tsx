@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CONTACT_LINKS } from "@/app/data/site";
 import { buildCallingCardPdf, type CardImage } from "./callingCardPdf";
+import { trackEvent } from "@/app/lib/track";
 
 /**
  * Calling card preview + downloads and "Save my contact" (vCard) for
@@ -140,6 +141,7 @@ export default function ContactDownloads({
   );
 
   const saveContact = () => {
+    trackEvent("vcard_save");
     const blob = new Blob([buildVCard(dormitoryAddress)], {
       type: "text/vcard;charset=utf-8",
     });
@@ -173,6 +175,7 @@ export default function ContactDownloads({
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
+      trackEvent("calling_card_download");
       setPdfState("idle");
     } catch {
       setPdfState("error");
