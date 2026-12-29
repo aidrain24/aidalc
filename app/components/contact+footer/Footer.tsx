@@ -47,6 +47,14 @@ export default function Footer() {
           </li>
           <li>
             <Link
+              href="/visited"
+              className="inline-flex min-h-11 items-center px-1 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-accent"
+            >
+              Visited 🗺️
+            </Link>
+          </li>
+          <li>
+            <Link
               href="/contactme"
               className="inline-flex min-h-11 items-center px-1 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-accent"
             >
