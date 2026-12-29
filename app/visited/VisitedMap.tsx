@@ -3,24 +3,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VisitedPlace } from "@/app/data/visitedPlaces";
 
-const BOUNDS = { minLat: 21.85, maxLat: 25.35, minLon: 119.95, maxLon: 122.05 };
-const ZOOM_OVERVIEW = 1;
-const ZOOM_PULLBACK = 1.7;
-const ZOOM_PLACE = 3.4;
+// Real slippy-map tiles, no API key:
+// - Streets/blocks: OpenStreetMap standard tiles
+// - Satellite: Esri World Imagery (note tile order is z/y/x)
+const TILE_URLS = {
+  streets: (z: number, x: number, y: number) =>
+    `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+  satellite: (z: number, x: number, y: number) =>
+    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+} as const;
+type Layer = keyof typeof TILE_URLS;
 
-function project(lat: number, lon: number) {
-  const x = ((lon - BOUNDS.minLon) / (BOUNDS.maxLon - BOUNDS.minLon)) * 100;
-  const y = ((BOUNDS.maxLat - lat) / (BOUNDS.maxLat - BOUNDS.minLat)) * 100;
-  return { x, y };
+const TAIWAN = { lat: 23.75, lon: 120.95, zoom: 7.3 };
+const PLACE_ZOOM = 15;
+const MIN_ZOOM = 6;
+const MAX_ZOOM = 17;
+const TILE = 256;
+
+type View = { lat: number; lon: number; zoom: number };
+
+// Web Mercator: lat/lon -> world pixels at a given (possibly fractional) zoom.
+function worldPx(lat: number, lon: number, zoom: number) {
+  const size = TILE * 2 ** zoom;
+  const x = ((lon + 180) / 360) * size;
+  const sin = Math.sin((Math.max(-85.05, Math.min(85.05, lat)) * Math.PI) / 180);
+  const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size;
+  return { x, y, size };
 }
 
-const TAIWAN_OUTLINE: [number, number][] = [
-  [121.0, 25.3], [121.55, 25.25], [121.9, 25.05], [121.85, 24.6],
-  [121.75, 24.1], [121.65, 23.6], [121.45, 23.1], [121.25, 22.65],
-  [121.05, 22.25], [120.85, 21.95], [120.75, 22.0], [120.55, 22.35],
-  [120.25, 22.6], [120.1, 23.0], [120.05, 23.45], [120.15, 23.9],
-  [120.35, 24.25], [120.65, 24.6], [120.95, 24.95], [121.0, 25.3],
-];
+function latLonFromWorld(x: number, y: number, zoom: number) {
+  const size = TILE * 2 ** zoom;
+  const lon = (x / size) * 360 - 180;
+  const n = Math.PI - (2 * Math.PI * y) / size;
+  const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat, lon };
+}
 
 function formatDate(iso: string) {
   const d = new Date(`${iso}T00:00:00`);
@@ -28,6 +45,9 @@ function formatDate(iso: string) {
     ? iso
     : new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(d);
 }
+
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
 export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
   const cities = useMemo(
@@ -37,11 +57,18 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
   const [city, setCity] = useState("All");
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const [zoom, setZoom] = useState(ZOOM_OVERVIEW);
+  const [layer, setLayer] = useState<Layer>("streets");
+  const [overview, setOverview] = useState(true);
+  const [settled, setSettled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [listOpen, setListOpen] = useState(false);
-  const [direction, setDirection] = useState(1);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [view, setView] = useState<View>(TAIWAN);
+  const [stage, setStage] = useState({ w: 800, h: 600 });
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const rafRef = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
 
   const filtered = useMemo(
@@ -56,75 +83,163 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
   );
   const safeIndex = filtered.length ? Math.min(index, filtered.length - 1) : 0;
   const current = filtered[safeIndex];
-  const pos = current ? project(current.lat, current.lon) : { x: 50, y: 50 };
 
-  const clearTimers = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-
-  // Zoom out a little, swap place, then zoom in on the new pin.
-  const goTo = useCallback(
-    (next: number, dir = 1) => {
-      if (!filtered.length) return;
-      clearTimers();
-      setDirection(dir);
-      const target = ((next % filtered.length) + filtered.length) % filtered.length;
-      setZoom(ZOOM_PULLBACK);
-      timers.current.push(
-        setTimeout(() => {
-          setIndex(target);
-          timers.current.push(setTimeout(() => setZoom(ZOOM_PLACE), 60));
-        }, 380)
-      );
-    },
-    [filtered.length]
-  );
-
-  const step = useCallback(
-    (dir: number) => goTo(safeIndex + dir, dir),
-    [goTo, safeIndex]
-  );
-
-  // Opening shot: whole Taiwan, then zoom into the first place.
   useEffect(() => {
-    const t = setTimeout(() => setZoom(ZOOM_PLACE), 700);
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() =>
+      setStage({ w: el.clientWidth, h: el.clientHeight })
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Fly the camera: interpolate center in Mercator space + zoom, with a
+  // zoom-out arc on longer hops so it feels like flying between places.
+  const flyTo = useCallback((target: View, duration = 1600) => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dur = reduced ? 150 : duration;
+    const from = viewRef.current;
+    const a = worldPx(from.lat, from.lon, 0);
+    const b = worldPx(target.lat, target.lon, 0);
+    const dist = Math.hypot(b.x - a.x, b.y - a.y) / TILE; // in zoom-0 tiles
+    const dip = Math.min(3.2, Math.max(0, Math.log2(dist * 40 + 1) - 1));
+    setSettled(false);
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = easeInOut(t);
+      const wx = a.x + (b.x - a.x) * e;
+      const wy = a.y + (b.y - a.y) * e;
+      const { lat, lon } = latLonFromWorld(wx, wy, 0);
+      const zoom =
+        from.zoom + (target.zoom - from.zoom) * e - Math.sin(Math.PI * t) * dip;
+      setView({ lat, lon, zoom: Math.max(MIN_ZOOM, zoom) });
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        setView(target);
+        setSettled(true);
+        rafRef.current = null;
+      }
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  }, []);
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (!filtered.length) return;
+      const target = ((next % filtered.length) + filtered.length) % filtered.length;
+      setIndex(target);
+      setOverview(false);
+      const p = filtered[target];
+      flyTo({ lat: p.lat, lon: p.lon, zoom: PLACE_ZOOM });
+    },
+    [filtered, flyTo]
+  );
+
+  const step = useCallback((dir: number) => goTo(safeIndex + dir), [goTo, safeIndex]);
+
+  // Opening shot: whole Taiwan, then fly into the first place.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (places[0]) {
+        setOverview(false);
+        flyTo({ lat: places[0].lat, lon: places[0].lon, zoom: PLACE_ZOOM }, 1900);
+      }
+    }, 900);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!playing || filtered.length < 2) return;
-    const t = setInterval(() => step(1), 4200);
+    const t = setInterval(() => step(1), 4600);
     return () => clearInterval(t);
   }, [playing, step, filtered.length]);
 
-  useEffect(() => () => clearTimers(), []);
+  useEffect(
+    () => () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    },
+    []
+  );
 
   const pickCity = (c: string) => {
     setCity(c);
     setIndex(0);
-    setZoom(ZOOM_OVERVIEW);
-    clearTimers();
-    timers.current.push(setTimeout(() => setZoom(ZOOM_PLACE), 650));
+    setOverview(true);
+    flyTo(TAIWAN, 1200);
+    const first = places.find((p) => c === "All" || p.city === c);
+    if (first) {
+      setTimeout(() => {
+        setOverview(false);
+        flyTo({ lat: first.lat, lon: first.lon, zoom: PLACE_ZOOM }, 1700);
+      }, 1250);
+    }
   };
 
-  const outline = TAIWAN_OUTLINE.map(([lon, lat]) => {
-    const { x, y } = project(lat, lon);
-    return `${x},${y}`;
-  }).join(" ");
+  const toggleOverview = () => {
+    if (overview && current) {
+      setOverview(false);
+      flyTo({ lat: current.lat, lon: current.lon, zoom: PLACE_ZOOM }, 1700);
+    } else {
+      setOverview(true);
+      flyTo(TAIWAN, 1500);
+    }
+  };
+
+  const zoomBy = (delta: number) => {
+    const v = viewRef.current;
+    flyTo(
+      { ...v, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(v.zoom) + delta)) },
+      450
+    );
+  };
+
+  // --- Tile grid for the current view ---
+  const tz = Math.max(3, Math.min(18, Math.round(view.zoom)));
+  const scale = 2 ** (view.zoom - tz);
+  const center = worldPx(view.lat, view.lon, tz);
+  const halfW = stage.w / 2 / scale;
+  const halfH = stage.h / 2 / scale;
+  const x0 = Math.floor((center.x - halfW) / TILE);
+  const x1 = Math.floor((center.x + halfW) / TILE);
+  const y0 = Math.floor((center.y - halfH) / TILE);
+  const y1 = Math.floor((center.y + halfH) / TILE);
+  const maxTile = 2 ** tz;
+  const tiles: { key: string; url: string; left: number; top: number }[] = [];
+  for (let ty = y0; ty <= y1; ty++) {
+    if (ty < 0 || ty >= maxTile) continue;
+    for (let tx = x0; tx <= x1; tx++) {
+      const wrapped = ((tx % maxTile) + maxTile) % maxTile;
+      tiles.push({
+        key: `${layer}-${tz}-${tx}-${ty}`,
+        url: TILE_URLS[layer](tz, wrapped, ty),
+        left: stage.w / 2 + (tx * TILE - center.x) * scale,
+        top: stage.h / 2 + (ty * TILE - center.y) * scale,
+      });
+    }
+  }
+
+  const screenPos = (lat: number, lon: number) => {
+    const p = worldPx(lat, lon, tz);
+    return {
+      x: stage.w / 2 + (p.x - center.x) * scale,
+      y: stage.h / 2 + (p.y - center.y) * scale,
+    };
+  };
+
+  const btn =
+    "flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 px-3 text-sm text-white backdrop-blur-sm transition hover:bg-black/75 motion-reduce:transition-none";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <style>{`
-        @keyframes visited-card-in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
-        @keyframes visited-card-in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
-        @keyframes visited-pin-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
-        .visited-card-in-right { animation: visited-card-in-right 520ms cubic-bezier(0.22,1,0.36,1) both; }
-        .visited-card-in-left { animation: visited-card-in-left 520ms cubic-bezier(0.22,1,0.36,1) both; }
+        @keyframes visited-pin-pulse { 0% { transform: translate(-50%,-50%) scale(0.5); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(2.4); opacity: 0; } }
         .visited-pin-pulse { animation: visited-pin-pulse 1.6s ease-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .visited-card-in-right, .visited-card-in-left, .visited-pin-pulse { animation-duration: 1ms; }
-        }
+        @media (prefers-reduced-motion: reduce) { .visited-pin-pulse { animation-duration: 1ms; } }
       `}</style>
 
       {/* Filter row — one line, sideways scroll on phone */}
@@ -156,18 +271,15 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
           aria-label="Search visited places"
           className="min-h-11 w-28 shrink-0 rounded-full border border-white/15 bg-white/5 px-4 text-base text-white placeholder:text-white/40 focus:border-accent/60 focus:outline-none sm:w-44"
         />
-        <button
-          type="button"
-          onClick={() => setListOpen(true)}
-          className="min-h-11 shrink-0 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium text-white/80 transition hover:text-white motion-reduce:transition-none"
-        >
+        <button type="button" onClick={() => setListOpen(true)} className={`${btn} shrink-0`}>
           ☰ List
         </button>
       </div>
 
-      {/* Stage: map fills the screen, one place at a time */}
+      {/* Stage: real map, selected pin flies to exact center */}
       <div
-        className="glass-panel relative mt-3 min-h-0 flex-1 touch-pan-y overflow-hidden rounded-3xl"
+        ref={stageRef}
+        className="glass-panel relative mt-3 min-h-0 flex-1 touch-pan-y overflow-hidden rounded-3xl bg-[#0b1620]"
         onTouchStart={(e) => {
           touchX.current = e.touches[0].clientX;
         }}
@@ -175,110 +287,158 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
           if (touchX.current === null) return;
           const dx = e.changedTouches[0].clientX - touchX.current;
           touchX.current = null;
-          if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > 56) step(dx < 0 ? 1 : -1);
         }}
       >
-        <div
-          className="absolute inset-0 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-150"
-          style={{
-            transform: `scale(${zoom})`,
-            transformOrigin: `${pos.x}% ${pos.y}%`,
-          }}
-        >
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          >
-            <polygon
-              points={outline}
-              fill="rgba(147,197,200,0.10)"
-              stroke="rgba(147,197,200,0.55)"
-              strokeWidth="0.35"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
+        {/* Tiles */}
+        <div className="absolute inset-0" aria-hidden="true">
+          {tiles.map((t) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={t.key}
+              src={t.url}
+              alt=""
+              draggable={false}
+              className="absolute select-none"
+              style={{
+                left: t.left,
+                top: t.top,
+                width: TILE * scale + 1,
+                height: TILE * scale + 1,
+                maxWidth: "none",
+              }}
             />
-          </svg>
-          {filtered.map((p, i) => {
-            const { x, y } = project(p.lat, p.lon);
-            const active = i === safeIndex;
-            return (
-              <button
-                key={`${p.name}-${p.lat}-${p.lon}`}
-                type="button"
-                title={`${p.name} · ${p.area}`}
-                aria-label={`${p.name}, ${p.area}`}
-                onClick={() => goTo(i, i >= safeIndex ? 1 : -1)}
-                className="absolute flex items-center justify-center transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-150"
-                style={{
-                  left: `${x}%`,
-                  top: `${y}%`,
-                  width: 28,
-                  height: 28,
-                  transform: `translate(-50%,-50%) scale(${1 / zoom})`,
-                  zIndex: active ? 10 : 1,
-                }}
-              >
-                {active && (
-                  <span className="visited-pin-pulse absolute h-5 w-5 rounded-full border-2 border-amber-300/80" />
-                )}
-                <span
-                  className={`block rounded-full border ${
-                    active
-                      ? "h-4 w-4 border-white bg-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.95)]"
-                      : "h-2.5 w-2.5 border-white/80 bg-accent shadow-[0_0_8px_rgba(147,197,200,0.8)]"
-                  }`}
-                />
-              </button>
-            );
-          })}
+          ))}
         </div>
 
-        {/* Overview / zoom toggle */}
-        <button
-          type="button"
-          onClick={() => setZoom(zoom === ZOOM_OVERVIEW ? ZOOM_PLACE : ZOOM_OVERVIEW)}
-          aria-label={zoom === ZOOM_OVERVIEW ? "Zoom in to place" : "Zoom out to whole Taiwan"}
-          className="absolute right-3 top-3 z-20 flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 px-3 text-sm text-white backdrop-blur-sm transition hover:bg-black/65 motion-reduce:transition-none"
-        >
-          {zoom === ZOOM_OVERVIEW ? "🔍 Zoom in" : "🗺️ Taiwan"}
-        </button>
+        {/* Other place pins */}
+        {filtered.map((p, i) => {
+          if (i === safeIndex && !overview) return null;
+          const { x, y } = screenPos(p.lat, p.lon);
+          if (x < -30 || y < -30 || x > stage.w + 30 || y > stage.h + 30) return null;
+          return (
+            <button
+              key={`${p.name}-${p.lat}-${p.lon}`}
+              type="button"
+              title={`${p.name} · ${p.area}`}
+              aria-label={`${p.name}, ${p.area}`}
+              onClick={() => goTo(i)}
+              className="absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+              style={{ left: x, top: y }}
+            >
+              <span className="block h-2.5 w-2.5 rounded-full border border-white bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.9)]" />
+            </button>
+          );
+        })}
 
-        {/* Place card */}
-        {current ? (
+        {/* Active pin — ends exactly at stage center */}
+        {current && !overview && (
+          <div
+            className="pointer-events-none absolute z-20"
+            style={{
+              left: screenPos(current.lat, current.lon).x,
+              top: screenPos(current.lat, current.lon).y,
+            }}
+            aria-hidden="true"
+          >
+            <span className="visited-pin-pulse absolute left-0 top-0 h-9 w-9 rounded-full border-2 border-amber-300/90" />
+            <span className="absolute left-0 top-0 -translate-x-1/2 -translate-y-full text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]">
+              📍
+            </span>
+          </div>
+        )}
+
+        {/* Card anchored on the center pin, pointer tail to the pin */}
+        {current && !overview && (
           <div
             key={`${current.name}-${current.lat}-${current.lon}`}
-            className={`absolute inset-x-3 bottom-[5.25rem] z-20 sm:inset-x-auto sm:bottom-auto sm:left-4 sm:top-4 sm:w-80 ${
-              direction >= 0 ? "visited-card-in-right" : "visited-card-in-left"
+            className={`absolute left-1/2 top-1/2 z-30 w-[min(320px,calc(100%-1.5rem))] transition-all duration-500 motion-reduce:transition-none ${
+              settled
+                ? "-translate-x-1/2 -translate-y-[calc(100%+3.25rem)] opacity-100"
+                : "-translate-x-1/2 -translate-y-[calc(100%+2.25rem)] opacity-0"
             }`}
           >
-            <div className="glass-panel gradient-ring rounded-3xl bg-black/55 px-5 py-4 backdrop-blur-md">
+            <div className="glass-panel gradient-ring relative rounded-3xl bg-black/60 px-5 py-4 backdrop-blur-md">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
                 {current.city} · {safeIndex + 1} / {filtered.length}
               </p>
-              <h2 className="mt-1 text-xl font-bold leading-snug text-white">
-                📍 {current.name}
+              <h2 className="mt-1 text-lg font-bold leading-snug text-white">
+                {current.name}
               </h2>
-              <p className="mt-1 text-sm text-white/70">{current.area}</p>
-              <p className="mt-2 text-xs text-white/50">
+              <p className="mt-0.5 text-sm text-white/70">{current.area}</p>
+              <p className="mt-1.5 text-xs text-white/50">
                 {current.visits} visit{current.visits === 1 ? "" : "s"} ·{" "}
                 {current.first === current.last
                   ? formatDate(current.first)
                   : `${formatDate(current.first)} – ${formatDate(current.last)}`}
               </p>
+              <span
+                aria-hidden="true"
+                className="absolute left-1/2 top-full h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-b border-r border-white/25 bg-black/60"
+              />
             </div>
           </div>
-        ) : (
-          <p className="absolute inset-x-0 top-1/2 z-20 text-center text-sm text-white/70">
+        )}
+        {!current && (
+          <p className="absolute inset-x-0 top-1/2 z-20 text-center text-sm text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
             No places match that search.
           </p>
         )}
 
+        {/* Layer toggle: blocks/streets vs satellite */}
+        <div className="absolute left-3 top-3 z-30 flex overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
+          {(
+            [
+              ["streets", "🗺️ Streets"],
+              ["satellite", "🛰️ Satellite"],
+            ] as [Layer, string][]
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setLayer(value)}
+              aria-pressed={layer === value}
+              className={`min-h-11 px-3.5 text-sm font-medium transition motion-reduce:transition-none ${
+                layer === value ? "bg-accent/35 text-white" : "text-white/70 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Overview + zoom controls */}
+        <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2">
+          <button type="button" onClick={toggleOverview} className={btn}>
+            {overview ? "🔍 Zoom in" : "🇹🇼 Taiwan"}
+          </button>
+          <button type="button" onClick={() => zoomBy(1)} aria-label="Zoom in" className={btn}>
+            ＋
+          </button>
+          <button type="button" onClick={() => zoomBy(-1)} aria-label="Zoom out" className={btn}>
+            －
+          </button>
+        </div>
+
+        {/* Attribution (required by tile providers) */}
+        <p className="absolute bottom-[6.5rem] right-2 z-20 rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white/75">
+          {layer === "streets" ? (
+            <>
+              ©{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+                OpenStreetMap
+              </a>{" "}
+              contributors
+            </>
+          ) : (
+            "Imagery © Esri, Maxar, Earthstar Geographics"
+          )}
+        </p>
+
         {/* Controls */}
-        <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-3">
+        <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-3">
           <div
-            className="mb-2 h-1 overflow-hidden rounded-full bg-white/15"
+            className="mb-2 h-1 overflow-hidden rounded-full bg-white/25"
             role="progressbar"
             aria-valuemin={1}
             aria-valuemax={filtered.length}
@@ -295,12 +455,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
             />
           </div>
           <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Previous place"
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/20 bg-black/50 px-4 text-base text-white backdrop-blur-sm transition hover:bg-black/70 motion-reduce:transition-none"
-            >
+            <button type="button" onClick={() => step(-1)} aria-label="Previous place" className={`${btn} min-h-12 px-4 text-base`}>
               ← Prev
             </button>
             <button
@@ -308,16 +463,11 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
               onClick={() => setPlaying((v) => !v)}
               aria-pressed={playing}
               aria-label={playing ? "Pause auto tour" : "Play auto tour"}
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-accent/60 bg-accent/25 px-4 text-base font-medium text-white backdrop-blur-sm transition hover:bg-accent/40 motion-reduce:transition-none"
+              className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-accent/60 bg-accent/30 px-4 text-base font-medium text-white backdrop-blur-sm transition hover:bg-accent/45 motion-reduce:transition-none"
             >
               {playing ? "⏸ Pause" : "▶ Tour"}
             </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label="Next place"
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/20 bg-black/50 px-4 text-base text-white backdrop-blur-sm transition hover:bg-black/70 motion-reduce:transition-none"
-            >
+            <button type="button" onClick={() => step(1)} aria-label="Next place" className={`${btn} min-h-12 px-4 text-base`}>
               Next →
             </button>
           </div>
@@ -325,7 +475,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
 
         {/* List drawer — scrolls inside itself, page never scrolls */}
         {listOpen && (
-          <div className="absolute inset-0 z-30 flex flex-col bg-black/70 backdrop-blur-md">
+          <div className="absolute inset-0 z-40 flex flex-col bg-black/70 backdrop-blur-md">
             <div className="flex items-center justify-between px-4 py-3">
               <p className="text-sm font-semibold text-white">
                 {filtered.length} places{city !== "All" ? ` · ${city}` : ""}
@@ -346,13 +496,13 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
                     type="button"
                     onClick={() => {
                       setListOpen(false);
-                      goTo(i, i >= safeIndex ? 1 : -1);
+                      goTo(i);
                     }}
                     aria-pressed={i === safeIndex}
                     className={`w-full rounded-2xl border px-4 py-3 text-left transition motion-reduce:transition-none ${
                       i === safeIndex
                         ? "border-amber-300/70 bg-amber-300/15"
-                        : "border-white/12 bg-white/5 hover:border-accent/40"
+                        : "border-white/10 bg-white/5 hover:border-accent/40"
                     }`}
                   >
                     <span className="block truncate text-sm font-semibold text-white">
