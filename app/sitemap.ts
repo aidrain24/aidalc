@@ -13,6 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: "https://www.aidra.in/visited",
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
       url: "https://www.aidra.in/guestbook",
       changeFrequency: "weekly",
       priority: 0.6,

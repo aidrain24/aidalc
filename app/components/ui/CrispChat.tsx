@@ -38,7 +38,7 @@ export default function CrispChat() {
     if (!websiteId) return;
 
     const isContactMe =
-      pathname === "/contactme" || pathname === "/myresume" || pathname === "/dashboard";
+      pathname === "/contactme" || pathname === "/myresume" || pathname === "/dashboard" || pathname === "/visited";
     const scriptLoaded = Boolean(document.getElementById(CRISP_SCRIPT_ID));
 
     if (isContactMe) {
