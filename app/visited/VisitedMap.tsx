@@ -232,10 +232,10 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
   };
 
   const btn =
-    "flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 px-3 text-sm text-white backdrop-blur-sm transition hover:bg-black/75 motion-reduce:transition-none";
+    "flex min-h-10 min-w-10 items-center justify-center rounded-full border border-white/20 bg-black/55 px-2.5 text-[13px] text-white backdrop-blur-sm transition hover:bg-black/75 motion-reduce:transition-none";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="absolute inset-0">
       <style>{`
         @keyframes visited-pin-pulse { 0% { transform: translate(-50%,-50%) scale(0.5); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(2.4); opacity: 0; } }
         .visited-pin-pulse { animation: visited-pin-pulse 1.6s ease-out infinite; }
@@ -243,18 +243,18 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
       `}</style>
 
       {/* Filter row — one line, sideways scroll on phone */}
-      <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="absolute inset-x-2 top-[3.25rem] z-30 flex items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {cities.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => pickCity(c)}
               aria-pressed={city === c}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition motion-reduce:transition-none ${
+              className={`min-h-10 shrink-0 rounded-full border px-2.5 text-[13px] font-medium backdrop-blur-sm transition motion-reduce:transition-none ${
                 city === c
-                  ? "border-accent/70 bg-accent/20 text-white"
-                  : "border-white/15 bg-white/5 text-white/70 hover:text-white"
+                  ? "border-accent/70 bg-accent/35 text-white"
+                  : "border-white/20 bg-black/55 text-white/80 hover:text-white"
               }`}
             >
               {c}
@@ -269,7 +269,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
           }}
           placeholder="Search…"
           aria-label="Search visited places"
-          className="min-h-11 w-28 shrink-0 rounded-full border border-white/15 bg-white/5 px-4 text-base text-white placeholder:text-white/40 focus:border-accent/60 focus:outline-none sm:w-44"
+          className="min-h-10 w-24 shrink-0 rounded-full border border-white/20 bg-black/55 px-3 text-base text-white backdrop-blur-sm placeholder:text-white/50 focus:border-accent/60 focus:outline-none sm:w-36"
         />
         <button type="button" onClick={() => setListOpen(true)} className={`${btn} shrink-0`}>
           ☰ List
@@ -279,7 +279,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
       {/* Stage: real map, selected pin flies to exact center */}
       <div
         ref={stageRef}
-        className="glass-panel relative mt-3 min-h-0 flex-1 touch-pan-y overflow-hidden rounded-3xl bg-[#0b1620]"
+        className="absolute inset-0 touch-pan-y overflow-hidden bg-[#0b1620]"
         onTouchStart={(e) => {
           touchX.current = e.touches[0].clientX;
         }}
@@ -358,11 +358,11 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
                 : "-translate-x-1/2 -translate-y-[calc(100%+2.25rem)] opacity-0"
             }`}
           >
-            <div className="glass-panel gradient-ring relative rounded-3xl bg-black/60 px-5 py-4 backdrop-blur-md">
+            <div className="glass-panel gradient-ring relative rounded-2xl bg-black/60 px-4 py-3 backdrop-blur-md">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
                 {current.city} · {safeIndex + 1} / {filtered.length}
               </p>
-              <h2 className="mt-1 text-lg font-bold leading-snug text-white">
+              <h2 className="mt-0.5 text-base font-bold leading-snug text-white">
                 {current.name}
               </h2>
               <p className="mt-0.5 text-sm text-white/70">{current.area}</p>
@@ -386,7 +386,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         )}
 
         {/* Layer toggle: blocks/streets vs satellite */}
-        <div className="absolute left-3 top-3 z-30 flex overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
+        <div className="absolute left-2 top-[6.25rem] z-30 flex overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
           {(
             [
               ["streets", "🗺️ Streets"],
@@ -398,7 +398,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
               type="button"
               onClick={() => setLayer(value)}
               aria-pressed={layer === value}
-              className={`min-h-11 px-3.5 text-sm font-medium transition motion-reduce:transition-none ${
+              className={`min-h-10 px-2.5 text-[13px] font-medium transition motion-reduce:transition-none ${
                 layer === value ? "bg-accent/35 text-white" : "text-white/70 hover:text-white"
               }`}
             >
@@ -408,20 +408,22 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         </div>
 
         {/* Overview + zoom controls */}
-        <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2">
+        <div className="absolute right-2 top-[6.25rem] z-30 flex flex-col items-end gap-1.5">
           <button type="button" onClick={toggleOverview} className={btn}>
             {overview ? "🔍 Zoom in" : "🇹🇼 Taiwan"}
           </button>
-          <button type="button" onClick={() => zoomBy(1)} aria-label="Zoom in" className={btn}>
-            ＋
-          </button>
-          <button type="button" onClick={() => zoomBy(-1)} aria-label="Zoom out" className={btn}>
-            －
-          </button>
+          <div className="flex flex-col divide-y divide-white/15 overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
+            <button type="button" onClick={() => zoomBy(1)} aria-label="Zoom in" className="flex min-h-10 min-w-10 items-center justify-center text-[15px] text-white transition hover:bg-black/75 motion-reduce:transition-none">
+              ＋
+            </button>
+            <button type="button" onClick={() => zoomBy(-1)} aria-label="Zoom out" className="flex min-h-10 min-w-10 items-center justify-center text-[15px] text-white transition hover:bg-black/75 motion-reduce:transition-none">
+              －
+            </button>
+          </div>
         </div>
 
         {/* Attribution (required by tile providers) */}
-        <p className="absolute bottom-[6.5rem] right-2 z-20 rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white/75">
+        <p className="absolute bottom-[4.5rem] right-2 z-20 rounded bg-black/45 px-1 py-px text-[9px] text-white/75">
           {layer === "streets" ? (
             <>
               ©{" "}
@@ -436,9 +438,9 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         </p>
 
         {/* Controls */}
-        <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-3">
+        <div className="absolute inset-x-0 bottom-0 z-30 px-2 pb-2">
           <div
-            className="mb-2 h-1 overflow-hidden rounded-full bg-white/25"
+            className="mx-auto mb-1.5 h-1 max-w-md overflow-hidden rounded-full bg-white/25"
             role="progressbar"
             aria-valuemin={1}
             aria-valuemax={filtered.length}
@@ -454,29 +456,31 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
               }}
             />
           </div>
-          <div className="flex items-center justify-center gap-2">
-            <button type="button" onClick={() => step(-1)} aria-label="Previous place" className={`${btn} min-h-12 px-4 text-base`}>
-              ← Prev
-            </button>
-            <button
-              type="button"
-              onClick={() => setPlaying((v) => !v)}
-              aria-pressed={playing}
-              aria-label={playing ? "Pause auto tour" : "Play auto tour"}
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-accent/60 bg-accent/30 px-4 text-base font-medium text-white backdrop-blur-sm transition hover:bg-accent/45 motion-reduce:transition-none"
-            >
-              {playing ? "⏸ Pause" : "▶ Tour"}
-            </button>
-            <button type="button" onClick={() => step(1)} aria-label="Next place" className={`${btn} min-h-12 px-4 text-base`}>
-              Next →
-            </button>
+          <div className="flex justify-center">
+            <div className="flex divide-x divide-white/15 overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous place" className="flex min-h-11 items-center justify-center px-3.5 text-sm text-white transition hover:bg-black/75 motion-reduce:transition-none">
+                ← Prev
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlaying((v) => !v)}
+                aria-pressed={playing}
+                aria-label={playing ? "Pause auto tour" : "Play auto tour"}
+                className="flex min-h-11 items-center justify-center bg-accent/30 px-3.5 text-sm font-medium text-white transition hover:bg-accent/45 motion-reduce:transition-none"
+              >
+                {playing ? "⏸ Pause" : "▶ Tour"}
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next place" className="flex min-h-11 items-center justify-center px-3.5 text-sm text-white transition hover:bg-black/75 motion-reduce:transition-none">
+                Next →
+              </button>
+            </div>
           </div>
         </div>
 
         {/* List drawer — scrolls inside itself, page never scrolls */}
         {listOpen && (
           <div className="absolute inset-0 z-40 flex flex-col bg-black/70 backdrop-blur-md">
-            <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex items-center justify-between px-3 py-2">
               <p className="text-sm font-semibold text-white">
                 {filtered.length} places{city !== "All" ? ` · ${city}` : ""}
               </p>
@@ -484,12 +488,12 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
                 type="button"
                 onClick={() => setListOpen(false)}
                 aria-label="Close list"
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/20 text-white"
+                className="flex min-h-10 min-w-10 items-center justify-center rounded-full border border-white/20 text-white"
               >
                 ✕
               </button>
             </div>
-            <ul className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto px-4 pb-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto px-3 pb-3 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p, i) => (
                 <li key={`${p.name}-${p.lat}-${p.lon}`}>
                   <button
@@ -499,7 +503,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
                       goTo(i);
                     }}
                     aria-pressed={i === safeIndex}
-                    className={`w-full rounded-2xl border px-4 py-3 text-left transition motion-reduce:transition-none ${
+                    className={`w-full rounded-xl border px-3 py-2.5 text-left transition motion-reduce:transition-none ${
                       i === safeIndex
                         ? "border-amber-300/70 bg-amber-300/15"
                         : "border-white/10 bg-white/5 hover:border-accent/40"
@@ -522,9 +526,6 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         )}
       </div>
 
-      <p className="mt-2 text-center text-[11px] uppercase tracking-[0.22em] text-white/40">
-        Swipe or tap Next · home &amp; work left off the map
-      </p>
     </div>
   );
 }

@@ -33,42 +33,30 @@ export default function VisitedPage() {
     );
 
   return (
-    <main id="main-content" className="home-shell">
-      <div aria-hidden="true" className="home-bg">
-        <span className="home-bg__glow home-bg__glow--teal" />
-        <span className="home-bg__glow home-bg__glow--sand" />
-        <span className="home-bg__glow home-bg__glow--deep" />
-        <span className="home-bg__horizon" />
-        <span className="home-bg__sweep" />
-      </div>
-
-      <section className="relative mx-auto flex h-[100dvh] w-[min(96%,1200px)] flex-col pb-3 pt-[6.25rem] sm:pt-28">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-baseline gap-3">
-            <p className="hidden shrink-0 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent sm:block">
-              Taiwan travels
-            </p>
+    <main id="main-content" className="fixed inset-0 h-[100dvh] w-[100dvw] overflow-hidden bg-[#0b1620]">
+      <section className="relative h-full w-full">
+        {/* Compact floating bar — the map runs edge to edge underneath */}
+        <div className="pointer-events-none absolute inset-x-2 top-2 z-40 flex items-center justify-between gap-1.5">
+          <div className="pointer-events-auto flex min-h-10 min-w-0 items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 backdrop-blur-sm">
             <h1
-              className={`${syne.className} truncate text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl`}
+              className={`${syne.className} truncate text-base font-bold leading-tight tracking-tight text-white sm:text-lg`}
             >
               Places I&apos;ve <span className="text-gradient">Visited</span> 🗺️
             </h1>
+            <p className="hidden shrink-0 text-xs text-white/70 md:block">
+              {VISITED_PLACES.length} places · {cities.size} cities · {fmt(first)} – {fmt(last)}
+            </p>
           </div>
           <Link
             href="/"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm text-white/70 transition hover:text-accent motion-reduce:transition-none"
+            className="pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-white/20 bg-black/55 px-3 text-[13px] text-white/85 backdrop-blur-sm transition hover:bg-black/75 hover:text-accent motion-reduce:transition-none"
           >
             ← <span className="hidden min-[420px]:inline">Back to portfolio</span>
             <span className="min-[420px]:hidden">Back</span>
           </Link>
         </div>
-        <p className="mt-1 truncate text-sm text-white/70">
-          {VISITED_PLACES.length} places · {cities.size} cities · {fmt(first)} – {fmt(last)}
-        </p>
 
-        <div className="mt-3 flex min-h-0 flex-1 flex-col">
-          <VisitedMap places={VISITED_PLACES} />
-        </div>
+        <VisitedMap places={VISITED_PLACES} />
       </section>
     </main>
   );
