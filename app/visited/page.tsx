@@ -36,10 +36,10 @@ export default function VisitedPage() {
     <main id="main-content" className="fixed inset-0 h-[100dvh] w-[100dvw] overflow-hidden bg-[#0b1620]">
       <section className="relative h-full w-full">
         {/* Compact floating bar — the map runs edge to edge underneath */}
-        <div className="pointer-events-none absolute inset-x-2 top-2 z-40 flex items-center justify-between gap-1.5">
-          <div className="pointer-events-auto flex min-h-10 min-w-0 items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-x-2 top-[max(0.5rem,env(safe-area-inset-top))] z-40 flex items-center justify-between gap-1.5">
+          <div className="pointer-events-auto flex min-h-10 min-w-0 max-w-[calc(100%-5.5rem)] items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 backdrop-blur-sm">
             <h1
-              className={`${syne.className} truncate text-base font-bold leading-tight tracking-tight text-white sm:text-lg`}
+              className={`${syne.className} truncate text-sm font-bold min-[420px]:text-base leading-tight tracking-tight text-white sm:text-lg`}
             >
               Places I&apos;ve <span className="text-gradient">Visited</span> 🗺️
             </h1>

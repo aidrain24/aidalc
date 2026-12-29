@@ -243,7 +243,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
       `}</style>
 
       {/* Filter row — one line, sideways scroll on phone */}
-      <div className="absolute inset-x-2 top-[3.25rem] z-30 flex items-center gap-1.5">
+      <div className="absolute inset-x-2 top-[calc(3.25rem+env(safe-area-inset-top))] z-30 flex items-center gap-1.5">
         <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {cities.map((c) => (
             <button
@@ -269,10 +269,10 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
           }}
           placeholder="Search…"
           aria-label="Search visited places"
-          className="min-h-10 w-24 shrink-0 rounded-full border border-white/20 bg-black/55 px-3 text-base text-white backdrop-blur-sm placeholder:text-white/50 focus:border-accent/60 focus:outline-none sm:w-36"
+          className="min-h-10 w-[4.5rem] shrink-0 rounded-full min-[420px]:w-24 border border-white/20 bg-black/55 px-3 text-base text-white backdrop-blur-sm placeholder:text-white/50 focus:border-accent/60 focus:outline-none sm:w-36"
         />
-        <button type="button" onClick={() => setListOpen(true)} className={`${btn} shrink-0`}>
-          ☰ List
+        <button type="button" onClick={() => setListOpen(true)} aria-label="Open list of places" className={`${btn} shrink-0`}>
+          ☰<span className="hidden min-[420px]:inline">&nbsp;List</span>
         </button>
       </div>
 
@@ -352,20 +352,20 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         {current && !overview && (
           <div
             key={`${current.name}-${current.lat}-${current.lon}`}
-            className={`absolute left-1/2 top-1/2 z-30 w-[min(320px,calc(100%-1.5rem))] transition-all duration-500 motion-reduce:transition-none ${
+            className={`absolute left-1/2 top-1/2 z-30 w-[min(300px,calc(100vw-1.5rem))] transition-all duration-500 motion-reduce:transition-none ${
               settled
                 ? "-translate-x-1/2 -translate-y-[calc(100%+3.25rem)] opacity-100"
                 : "-translate-x-1/2 -translate-y-[calc(100%+2.25rem)] opacity-0"
             }`}
           >
-            <div className="glass-panel gradient-ring relative rounded-2xl bg-black/60 px-4 py-3 backdrop-blur-md">
+            <div className="glass-panel gradient-ring relative max-h-[38dvh] overflow-hidden rounded-2xl bg-black/60 px-3.5 py-2.5 backdrop-blur-md">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
                 {current.city} · {safeIndex + 1} / {filtered.length}
               </p>
-              <h2 className="mt-0.5 text-base font-bold leading-snug text-white">
+              <h2 className="mt-0.5 line-clamp-2 text-[15px] font-bold leading-snug text-white">
                 {current.name}
               </h2>
-              <p className="mt-0.5 text-sm text-white/70">{current.area}</p>
+              <p className="mt-0.5 truncate text-sm text-white/70">{current.area}</p>
               <p className="mt-1.5 text-xs text-white/50">
                 {current.visits} visit{current.visits === 1 ? "" : "s"} ·{" "}
                 {current.first === current.last
@@ -386,7 +386,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         )}
 
         {/* Layer toggle: blocks/streets vs satellite */}
-        <div className="absolute left-2 top-[6.25rem] z-30 flex overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm">
+        <div className="absolute left-2 top-[calc(6.25rem+env(safe-area-inset-top))] z-30 flex overflow-hidden rounded-full border border-white/20 bg-black/55 backdrop-blur-sm [@media(max-height:700px)]:bottom-[4.75rem] [@media(max-height:700px)]:top-auto">
           {(
             [
               ["streets", "🗺️ Streets"],
@@ -408,7 +408,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         </div>
 
         {/* Overview + zoom controls */}
-        <div className="absolute right-2 top-[6.25rem] z-30 flex flex-col items-end gap-1.5">
+        <div className="absolute right-2 top-1/2 z-30 flex -translate-y-1/2 flex-col items-end gap-1.5">
           <button type="button" onClick={toggleOverview} className={btn}>
             {overview ? "🔍 Zoom in" : "🇹🇼 Taiwan"}
           </button>
@@ -423,7 +423,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         </div>
 
         {/* Attribution (required by tile providers) */}
-        <p className="absolute bottom-[4.5rem] right-2 z-20 rounded bg-black/45 px-1 py-px text-[9px] text-white/75">
+        <p className="absolute bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-2 z-20 max-w-[55vw] truncate rounded bg-black/45 px-1 py-px text-[9px] text-white/75 [@media(max-height:700px)]:bottom-[calc(7.5rem+env(safe-area-inset-bottom))]">
           {layer === "streets" ? (
             <>
               ©{" "}
@@ -438,9 +438,9 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
         </p>
 
         {/* Controls */}
-        <div className="absolute inset-x-0 bottom-0 z-30 px-2 pb-2">
+        <div className="absolute inset-x-0 bottom-0 z-30 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <div
-            className="mx-auto mb-1.5 h-1 max-w-md overflow-hidden rounded-full bg-white/25"
+            className="mx-auto mb-1.5 h-1 w-[min(28rem,calc(100vw-1rem))] overflow-hidden rounded-full bg-white/25"
             role="progressbar"
             aria-valuemin={1}
             aria-valuemax={filtered.length}
@@ -479,7 +479,7 @@ export default function VisitedMap({ places }: { places: VisitedPlace[] }) {
 
         {/* List drawer — scrolls inside itself, page never scrolls */}
         {listOpen && (
-          <div className="absolute inset-0 z-40 flex flex-col bg-black/70 backdrop-blur-md">
+          <div className="absolute inset-0 z-50 flex flex-col bg-black/70 pt-[env(safe-area-inset-top)] backdrop-blur-md">
             <div className="flex items-center justify-between px-3 py-2">
               <p className="text-sm font-semibold text-white">
                 {filtered.length} places{city !== "All" ? ` · ${city}` : ""}
